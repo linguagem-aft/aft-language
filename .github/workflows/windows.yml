@@ -10,6 +10,10 @@ name: Windows e Linux
 on:
   workflow_dispatch:
     inputs:
+      so_linux:
+        description: Rodar só o executável do Linux
+        type: boolean
+        default: false
       versao:
         description: Versão da linguagem
         required: true
@@ -37,6 +41,7 @@ defaults:
 jobs:
   testes:
     name: testes · ${{ matrix.os }} · py${{ matrix.python }}
+    if: ${{ !inputs.so_linux }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     strategy:
@@ -94,6 +99,7 @@ jobs:
 
   velocidade:
     name: velocidade contra o Python
+    if: ${{ !inputs.so_linux }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -113,7 +119,7 @@ jobs:
   comparar:
     name: o que falha só no Windows
     needs: testes
-    if: always()
+    if: ${{ always() && !inputs.so_linux }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v7
@@ -132,6 +138,7 @@ jobs:
 
   instalador:
     name: executável e instalador
+    if: ${{ !inputs.so_linux }}
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -248,7 +255,8 @@ jobs:
       - name: Não exige glibc nova
         working-directory: fontes
         run: |
-          maior=$(find dist/bin/alloy -type f \( -name 'alloy*' -o -name '*.so*' \) -exec objdump -T {} + 2>/dev/null |
+          # um arquivo sem símbolo dinâmico faz o objdump sair com 1
+          maior=$(set +o pipefail; find dist/bin/alloy -type f \( -name 'alloy*' -o -name '*.so*' \) -exec objdump -T {} + 2>/dev/null |
             grep -oE 'GLIBC_[0-9]+\.[0-9]+' | sort -uV | tail -1)
           echo "exige no máximo $maior"
           [ "$(printf '%s\nGLIBC_2.31\n' "$maior" | sort -V | tail -1)" = GLIBC_2.31 ]
