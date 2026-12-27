@@ -10,10 +10,11 @@ name: Windows e Linux
 on:
   workflow_dispatch:
     inputs:
-      so_linux:
-        description: Rodar só o executável do Linux
-        type: boolean
-        default: false
+      so:
+        description: Rodar só uma parte
+        type: choice
+        options: [tudo, testes, instalador, linux]
+        default: tudo
       versao:
         description: Versão da linguagem
         required: true
@@ -41,7 +42,7 @@ defaults:
 jobs:
   testes:
     name: testes · ${{ matrix.os }} · py${{ matrix.python }}
-    if: ${{ !inputs.so_linux }}
+    if: ${{ contains(fromJSON('["","tudo","testes"]'), inputs.so || '') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     strategy:
@@ -99,7 +100,7 @@ jobs:
 
   velocidade:
     name: velocidade contra o Python
-    if: ${{ !inputs.so_linux }}
+    if: ${{ contains(fromJSON('["","tudo","testes"]'), inputs.so || '') }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -119,7 +120,7 @@ jobs:
   comparar:
     name: o que falha só no Windows
     needs: testes
-    if: ${{ always() && !inputs.so_linux }}
+    if: ${{ always() && contains(fromJSON('["","tudo","testes"]'), inputs.so || '') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v7
@@ -138,7 +139,7 @@ jobs:
 
   instalador:
     name: executável e instalador
-    if: ${{ !inputs.so_linux }}
+    if: ${{ contains(fromJSON('["","tudo","instalador"]'), inputs.so || '') }}
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -188,7 +189,10 @@ jobs:
           # 1. pip
           python -m venv "$T\venv"; & "$T\venv\Scripts\python.exe" -m pip install -q . ; $alloy = "$T\venv\Scripts\alloy.exe"
           & $alloy atualizar 1.7.0 --voltar
-          if ($LASTEXITCODE -ne 0 -or (Versao $alloy) -ne '1.7.0') { throw 'pip: não trocou' }
+          if ($LASTEXITCODE -ne 0) { throw 'pip: falhou' }
+          foreach ($i in 1..60) { if ("$(Get-Content "$HOME\.alloy\atualizar.log" -ErrorAction SilentlyContinue)" -match 'instalado|falhou') { break }; Start-Sleep 2 }
+          Get-Content "$HOME\.alloy\atualizar.log"
+          if ((Versao $alloy) -ne '1.7.0') { throw 'pip: não trocou' }
           # o "site": os mesmos arquivos, com o nome de uma versão futura
           $b = New-Item -ItemType Directory "$T\site\baixar"
           Copy-Item (Get-ChildItem dist/bin/*.zip)[0] "$b\alloy-windows-x64.zip"
@@ -224,6 +228,7 @@ jobs:
 
   linux:
     name: executável do Linux
+    if: ${{ contains(fromJSON('["","tudo","linux"]'), inputs.so || '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
