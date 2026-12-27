@@ -75,19 +75,6 @@ jobs:
       - name: Os exercícios
         working-directory: fontes
         run: python exercicios/run_all.py
-      # A tabela sai no registro: é a mesma medida que o site mostra para o Mac.
-      - name: Velocidade contra o Python
-        working-directory: fontes
-        run: |
-          [ -f tools/comparar_python.py ] || exit 0
-          python tools/comparar_python.py
-          echo 'out 1' > um.al
-          for m in 1 0; do
-            export ALLOY_MOTOR=$m
-            python -c "import subprocess,time,sys; t=[]
-          for i in range(9): a=time.perf_counter(); subprocess.run(['alloy','run','um.al'],stdout=subprocess.DEVNULL); t.append(time.perf_counter()-a)
-          print('abrir, motor=$m: %.0f ms'%(min(t)*1000))"
-          done
       # O defeito da 1.2.0: terminava certo e caía ao encerrar (0xC0000005).
       - name: Encerrar sem cair
         working-directory: fontes
@@ -103,6 +90,24 @@ jobs:
             suite.txt
             suite2.txt
             falhas.txt
+
+  velocidade:
+    name: velocidade contra o Python
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: bash scripts/fontes-da-linguagem.sh fontes
+      - working-directory: fontes
+        run: pip install -q -e .
+      # É a mesma medida que o site mostra para o Mac.
+      - working-directory: fontes
+        run: |
+          [ ! -f tools/comparar_python.py ] || python tools/comparar_python.py
+          python ../scripts/partida.py
 
   comparar:
     name: o que falha só no Windows
