@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.8.0 (27/12/2026)
+
+- `band`, `bor`, `bxor`, `shl` e `shr`, os operadores de bits da 1.7.0, ganham cor.
+- Os módulos `Arcane.Brasil`, `Arcane.QR` e `Arcane.Fachada` aparecem no completar, e a lista inteira acompanha a linguagem 1.8.0.
+- O modelo `cobranca` entra na lista de projetos novos.
+- Com a linguagem atualizada, o editor sublinha argumento a mais no `spawn`, `handle` de um erro que não existe e `extends` de um erro da linguagem, com as mensagens em português ou em espanhol.
+- Para atualizar a linguagem: `alloy atualizar` no terminal.
+
 ## 1.3.0 (25/12/2026)
 
 ### Novo

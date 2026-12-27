@@ -55,6 +55,11 @@
   "resumo": "O framework de aplicativos para o celular: o programa vira um PWA que o Android e o iPhone instalam na tela inicial — barra de abas, topo com voltar, lista tocável, botão flutuante, compartilhar, ligar, mapa e localização, com manifesto, service worker e ícones gerados. Sobre a Vitrine, e testável sem navegador. Não gera APK."
  },
  {
+  "nome": "Arcane.Brasil",
+  "apelido": "Brasil",
+  "resumo": "As regras que todo sistema brasileiro reescreve: CPF, CNPJ (inclusive o novo, com letras), PIS, placa e telefone com DDD, documento mascarado, Pix copia e cola com conferência, linha digitável de boleto, feriados nacionais, dias úteis, valor em reais e por extenso."
+ },
+ {
   "nome": "Arcane.Bytes",
   "apelido": "Bytes",
   "resumo": "Dados binários: empacotar e desempacotar campos com a ordem dos bytes declarada, um cursor que anda pelo bloco sem acertar índice à mão, janela que olha sem copiar, hexadecimal, base64, bits, despejo estilo hexdump e comparação em tempo fixo."
@@ -183,6 +188,11 @@
   "nome": "Arcane.Excel",
   "apelido": "Excel",
   "resumo": "Planilhas .xlsx: ler, gravar, fórmulas e conversão para CSV e frame."
+ },
+ {
+  "nome": "Arcane.Fachada",
+  "apelido": "Fachada",
+  "resumo": "O framework de sites e sistemas sem HTML, CSS nem JavaScript: elementos e componentes como ações, estilo como vault, sinais que atualizam a tela, ações compiladas para o navegador, ações de servidor chamadas do clique, SEO, política de segurança e exportação em arquivos. Sobre o Kiln, sem dependência."
  },
  {
   "nome": "Arcane.Forge",
@@ -378,6 +388,11 @@
   "nome": "Arcane.Process",
   "apelido": "Process",
   "resumo": "Execução de processos externos, com stdout, stderr e código de saída."
+ },
+ {
+  "nome": "Arcane.QR",
+  "apelido": "QR",
+  "resumo": "QR Code gerado na própria máquina, sem dependência: para o terminal, em SVG e em PNG, versões 1 a 40 e os quatro níveis de correção."
  },
  {
   "nome": "Arcane.Quadro",

@@ -1,10 +1,11 @@
 # A linguagem no Windows: a suíte, os exercícios, o executável e o instalador.
+# E o executável do Linux, montado numa imagem de 2020 para abrir em qualquer uma.
 #
 # O pacote vem do PyPI (ou do kit de uma versão candidata, antes de publicar).
 # Uma parte dos testes confere arquivos que só existem no repositório da
 # linguagem e não vão no pacote. Por isso o Linux roda o mesmo pacote, e o que
 # reprova aqui é o que falha SÓ no Windows.
-name: Windows
+name: Windows e Linux
 
 on:
   workflow_dispatch:
@@ -170,10 +171,104 @@ jobs:
           & "$pasta\alloy.exe" --version
           Start-Process "$pasta\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
           if (Test-Path "$pasta\alloy.exe") { throw 'a desinstalação deixou o programa' }
+      # O 'alloy.exe' troca a si mesmo enquanto roda: só se prova rodando.
+      - name: alloy atualizar, por cada caminho
+        working-directory: fontes
+        shell: pwsh
+        run: |
+          $T = $env:RUNNER_TEMP
+          function Versao($exe) { (& $exe --version | Select-Object -First 1) -replace 'Alloy v', '' }
+          # 1. pip
+          python -m venv "$T\venv"; & "$T\venv\Scripts\python.exe" -m pip install -q . ; $alloy = "$T\venv\Scripts\alloy.exe"
+          & $alloy atualizar 1.7.0 --voltar
+          if ($LASTEXITCODE -ne 0 -or (Versao $alloy) -ne '1.7.0') { throw 'pip: não trocou' }
+          # o "site": os mesmos arquivos, com o nome de uma versão futura
+          $b = New-Item -ItemType Directory "$T\site\baixar"
+          Copy-Item (Get-ChildItem dist/bin/*.zip)[0] "$b\alloy-windows-x64.zip"
+          Copy-Item (Get-ChildItem dist/pacotes/*.exe)[0] "$b\Alloy-9.9.9-windows-x64-setup.exe"
+          Set-Content "$b\alloy_9.9.9_all.deb" 'x'
+          Get-ChildItem $b | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content "$T\somas.txt"
+          Move-Item "$T\somas.txt" "$b\SHA256SUMS.txt"
+          $env:ALLOY_SITE = ([Uri]"$T\site").AbsoluteUri
+          # 2. o executável de uma pasta
+          Expand-Archive "$b\alloy-windows-x64.zip" "$T\solto"
+          $alloy = "$T\solto\alloy\alloy.exe"; $antes = (Get-Item $alloy).CreationTimeUtc
+          & $alloy atualizar
+          if ($LASTEXITCODE -ne 0) { throw 'executável: falhou' }
+          if ((Get-Item $alloy).CreationTimeUtc -eq $antes) { throw 'executável: não trocou' }
+          if ("$(& $alloy run prova.al)" -notmatch '42') { throw 'executável: o novo não roda' }
+          # 3. o que o instalador gráfico instalou
+          $pasta = "$T\alloy-grafico"
+          Start-Process (Get-ChildItem dist/pacotes/*.exe)[0] -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$pasta" -Wait
+          Remove-Item "$pasta\README.md"
+          & "$pasta\alloy.exe" atualizar
+          if ($LASTEXITCODE -ne 0) { throw 'instalador: falhou' }
+          foreach ($i in 1..60) { if (Test-Path "$pasta\README.md") { break }; Start-Sleep 2 }
+          if (-not (Test-Path "$pasta\README.md")) { throw 'instalador: não reinstalou' }
+          while (Get-Process 'Alloy-9*' -ErrorAction SilentlyContinue) { Start-Sleep 1 }
+          if ("$(& "$pasta\alloy.exe" run prova.al)" -notmatch '42') { throw 'instalador: o novo não roda' }
       - uses: actions/upload-artifact@v7
         with:
           name: alloy-windows-x64
           path: |
             fontes/dist/bin/*.zip
             fontes/dist/pacotes/*.exe
+          if-no-files-found: error
+
+  linux:
+    name: executável do Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/fontes-da-linguagem.sh fontes
+      # Binário feito com glibc nova não abre em glibc velha. O bullseye é a 2.31,
+      # e o SQLite dele não tem 'DROP COLUMN': compila-se um novo, com soma fixa.
+      - name: Construir e provar numa imagem de 2020
+        working-directory: fontes
+        run: |
+          cat > /tmp/monta.sh <<'FIM'
+          set -e
+          rm -f /etc/apt/sources.list.d/*
+          for r in "debian bullseye" "debian bullseye-updates" "debian-security bullseye-security"; do
+            echo "deb http://archive.debian.org/$r main"; done > /etc/apt/sources.list
+          apt-get -qq -o Acquire::Check-Valid-Until=false update
+          apt-get -qq install -y binutils gcc make
+          python -c 'import urllib.request as u; u.urlretrieve("https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz", "/tmp/sqlite.tar.gz")'
+          echo '1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8  /tmp/sqlite.tar.gz' | sha256sum -c -
+          mkdir /tmp/sqlite && tar -xzf /tmp/sqlite.tar.gz -C /tmp/sqlite --strip-components=1
+          (cd /tmp/sqlite && CFLAGS='-O2 -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_JSON1 -DSQLITE_ENABLE_COLUMN_METADATA' ./configure --prefix=/usr/local >/dev/null && make -s -j$(nproc) >/dev/null && make -s install >/dev/null)
+          ldconfig
+          export LD_LIBRARY_PATH=/usr/local/lib
+          pip install --quiet -e . pyinstaller
+          python scripts/gerar_binario.py --verificar
+          FIM
+          docker run --rm -v "$PWD":/src -v /tmp/monta.sh:/monta.sh -w /src python:3.10-slim-bullseye bash /monta.sh
+          sudo chown -R "$(id -u):$(id -g)" dist
+      - name: Não exige glibc nova
+        working-directory: fontes
+        run: |
+          maior=$(find dist/bin/alloy -type f \( -name 'alloy*' -o -name '*.so*' \) -exec objdump -T {} + 2>/dev/null |
+            grep -oE 'GLIBC_[0-9]+\.[0-9]+' | sort -uV | tail -1)
+          echo "exige no máximo $maior"
+          [ "$(printf '%s\nGLIBC_2.31\n' "$maior" | sort -V | tail -1)" = GLIBC_2.31 ]
+      - name: Os exercícios pelo executável
+        working-directory: fontes
+        run: bash scripts/exercicios_pelo_binario.sh
+      - name: Abre onde não há Python, e se atualiza
+        working-directory: fontes
+        run: |
+          mkdir -p /tmp/site/baixar && cp dist/bin/alloy-linux-x64.tar.gz /tmp/site/baixar/
+          (cd /tmp/site/baixar; sha256sum *.gz > SHA256SUMS.txt; printf '%064d  alloy_9.9.9_all.deb\n' 0 >> SHA256SUMS.txt)
+          echo 'out 6 * 7' > /tmp/p.al
+          for i in debian:12-slim ubuntu:24.04 fedora:43; do
+            docker run --rm -v /tmp:/t:ro -e ALLOY_SITE=file:///t/site "$i" bash -ec '
+              (command -v tar && command -v gzip) >/dev/null || dnf -qy install tar gzip
+              mkdir /opt/x; tar -xzf /t/site/baixar/alloy-linux-x64.tar.gz -C /opt/x; a=/opt/x/alloy/alloy
+              $a atualizar; [ "$($a run /t/p.al)" = 42 ]; $a --version'
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: alloy-linux-x64
+          path: fontes/dist/bin/*.tar.gz
           if-no-files-found: error
