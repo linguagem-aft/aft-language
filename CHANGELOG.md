@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.9.0 (27/12/2026)
+
+- Os links da ajuda e da documentação vão para o endereço novo, alloy-lang.com.br.
+- O completar e a lista de módulos acompanham a linguagem 1.9.0.
+- Para atualizar a linguagem: `alloy atualizar` no terminal.
+
 ## 1.8.0 (27/12/2026)
 
 - `band`, `bor`, `bxor`, `shl` e `shr`, os operadores de bits da 1.7.0, ganham cor.

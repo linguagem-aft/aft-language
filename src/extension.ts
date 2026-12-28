@@ -159,7 +159,7 @@ export function activate(contexto: vscode.ExtensionContext) {
     ['alloy.menu', abrirMenu],
     ['alloy.documentacao', () =>
       vscode.env.openExternal(
-        vscode.Uri.parse('https://alloy.estevamsouza.com.br/docs'))],
+        vscode.Uri.parse('https://alloy-lang.com.br/docs'))],
     // ── aprender: o passo seguinte ao hover ──
     ['alloy.abrirDocDoSimbolo', aprender.abrirDocDoSimbolo],
     ['alloy.palavrasReservadas', aprender.palavrasReservadas],

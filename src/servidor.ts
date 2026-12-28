@@ -79,7 +79,7 @@ export async function iniciarServidor(
         'workbench.action.openSettings', 'alloy.caminho');
     } else if (escolha === 'Como instalar') {
       vscode.env.openExternal(
-        vscode.Uri.parse('https://alloy.estevamsouza.com.br/instalar'));
+        vscode.Uri.parse('https://alloy-lang.com.br/instalar'));
     }
     return false;
   }

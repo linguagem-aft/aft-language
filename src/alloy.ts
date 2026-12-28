@@ -156,7 +156,7 @@ export async function exigirExecutavel(): Promise<string | null> {
     );
     if (escolha === 'Como instalar') {
       vscode.env.openExternal(
-        vscode.Uri.parse('https://alloy.estevamsouza.com.br/docs/instalacao'),
+        vscode.Uri.parse('https://alloy-lang.com.br/docs/instalacao'),
       );
     } else if (escolha === 'Informar o caminho') {
       vscode.commands.executeCommand(
