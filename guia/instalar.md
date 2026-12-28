@@ -1,8 +1,8 @@
 # Instalar
 
 ```bash
-pip install alloy-language
-alloy --version
+pip install aft-language
+aft --version
 ```
 
 Sem Python? O site tem um executável para Linux, macOS e Windows.

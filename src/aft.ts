@@ -1,5 +1,5 @@
 /**
- * A ponte com a CLI do Alloy.
+ * A ponte com a CLI do Aft.
  *
  * Toda análise — erros, complexidade, custo de import — é feita pelo
  * interpretador, não aqui. A extensão só chama e desenha.
@@ -7,7 +7,7 @@
  * Não é preguiça: é a única forma de o editor e o terminal nunca
  * discordarem. Uma segunda implementação em TypeScript divergiria da
  * primeira no dia em que a linguagem ganhasse um nó novo, e o
- * programador veria um erro no editor que o `alloy check` não
+ * programador veria um erro no editor que o `aft check` não
  * confirma — ou pior, o contrário.
  */
 
@@ -18,17 +18,17 @@ import * as vscode from 'vscode';
 
 /** Onde o executável mora, na ordem em que vale a pena procurar. */
 function candidatos(): string[] {
-  const config = vscode.workspace.getConfiguration('alloy');
+  const config = vscode.workspace.getConfiguration('aft');
   const definido = config.get<string>('caminho', '').trim();
   const lista = definido ? [definido] : [];
 
   const casa = process.env.HOME || process.env.USERPROFILE || '';
   return lista.concat([
-    'alloy',
-    path.join(casa, '.alloy', 'bin', 'alloy'),
-    path.join(casa, '.alloy', 'Scripts', 'alloy.exe'),
-    '/usr/local/bin/alloy',
-    '/opt/homebrew/bin/alloy',
+    'aft',
+    path.join(casa, '.aft', 'bin', 'aft'),
+    path.join(casa, '.aft', 'Scripts', 'aft.exe'),
+    '/usr/local/bin/aft',
+    '/opt/homebrew/bin/aft',
   ]);
 }
 
@@ -62,7 +62,7 @@ export function esquecerExecutavel() {
 /**
  * O ambiente dos processos que a extensão dispara.
  *
- * `AL_IDIOMA` decide o idioma das mensagens do runtime e do analisador.
+ * `AFT_IDIOMA` decide o idioma das mensagens do runtime e do analisador.
  * Ele entra AQUI, e não em cada chamada, porque senão o sublinhado do
  * editor e a saída do terminal sairiam em idiomas diferentes — na mesma
  * sessão, sobre o mesmo arquivo, que é exatamente o defeito que a camada
@@ -70,10 +70,10 @@ export function esquecerExecutavel() {
  */
 export function ambienteExtra(): Record<string, string> {
   const escolhido = vscode.workspace
-    .getConfiguration('alloy')
+    .getConfiguration('aft')
     .get<string>('idioma');
   if (!escolhido || escolhido === 'automatico') return {};
-  return { AL_IDIOMA: escolhido };
+  return { AFT_IDIOMA: escolhido };
 }
 
 function ambiente(): NodeJS.ProcessEnv {
@@ -107,7 +107,7 @@ export function rodar(
   });
 }
 
-/** Roda um subcomando do alloy e devolve JSON já convertido. */
+/** Roda um subcomando do aft e devolve JSON já convertido. */
 export async function json<T>(args: string[], cwd?: string): Promise<T | null> {
   const exe = await executavel();
   if (!exe) return null;
@@ -129,11 +129,11 @@ export function raizDe(documento: vscode.TextDocument): string {
   return path.dirname(documento.uri.fsPath);
 }
 
-/** O `alloy.toml` mais próximo, subindo a partir do arquivo. */
+/** O `aft.toml` mais próximo, subindo a partir do arquivo. */
 export function projetoDe(arquivo: string): string | null {
   let atual = path.dirname(arquivo);
   for (let i = 0; i < 12; i++) {
-    if (fs.existsSync(path.join(atual, 'alloy.toml'))) return atual;
+    if (fs.existsSync(path.join(atual, 'aft.toml'))) return atual;
     const acima = path.dirname(atual);
     if (acima === atual) break;
     atual = acima;
@@ -150,18 +150,18 @@ export async function exigirExecutavel(): Promise<string | null> {
   if (!jaAvisou) {
     jaAvisou = true;
     const escolha = await vscode.window.showWarningMessage(
-      'Alloy não foi encontrado no PATH.',
+      'Aft não foi encontrado no PATH.',
       'Como instalar',
       'Informar o caminho',
     );
     if (escolha === 'Como instalar') {
       vscode.env.openExternal(
-        vscode.Uri.parse('https://alloy-lang.com.br/docs/instalacao'),
+        vscode.Uri.parse('https://aft.estevamsouza.com.br/docs/instalacao'),
       );
     } else if (escolha === 'Informar o caminho') {
       vscode.commands.executeCommand(
         'workbench.action.openSettings',
-        'alloy.caminho',
+        'aft.caminho',
       );
     }
   }

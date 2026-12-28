@@ -1,7 +1,7 @@
 /**
  * Erros e avisos sublinhados enquanto se escreve.
  *
- * Chama `alloy check --json` e transforma o resultado em
+ * Chama `aft check --json` e transforma o resultado em
  * diagnósticos do VS Code. É o "eslint" da linguagem — e é o MESMO
  * analisador que roda no terminal e no CI, então o que o editor
  * sublinha é exatamente o que quebra o build.
@@ -14,9 +14,9 @@
  */
 
 import * as vscode from 'vscode';
-import { exigirExecutavel, raizDe, rodar } from './alloy';
+import { exigirExecutavel, raizDe, rodar } from './aft';
 
-/** Uma linha de `alloy check`: `arquivo:linha:coluna: nível: texto`. */
+/** Uma linha de `aft check`: `arquivo:linha:coluna: nível: texto`. */
 const LINHA = /^(.+?):(\d+):(\d+):\s*(erro|error|aviso|warning|nota|note):\s*(.+)$/i;
 
 /** A sugestão vem na linha seguinte, indentada. */
@@ -28,7 +28,7 @@ export class Verificador {
   private ligado = true;
 
   constructor(contexto: vscode.ExtensionContext) {
-    this.colecao = vscode.languages.createDiagnosticCollection('alloy');
+    this.colecao = vscode.languages.createDiagnosticCollection('aft');
     contexto.subscriptions.push(this.colecao);
   }
 
@@ -51,8 +51,8 @@ export class Verificador {
   /** Agenda uma verificação, cancelando a anterior do mesmo arquivo. */
   agendar(documento: vscode.TextDocument, atraso = 400) {
     if (!this.ligado) return;
-    if (documento.languageId !== 'alloy') return;
-    if (!vscode.workspace.getConfiguration('alloy').get('verificar', true)) {
+    if (documento.languageId !== 'aft') return;
+    if (!vscode.workspace.getConfiguration('aft').get('verificar', true)) {
       return;
     }
 
@@ -122,7 +122,7 @@ export class Verificador {
           : vscode.DiagnosticSeverity.Information;
 
       const diagnostico = new vscode.Diagnostic(faixa, mensagem.trim(), severidade);
-      diagnostico.source = 'alloy';
+      diagnostico.source = 'aft';
 
       const proxima = linhas[i + 1]
         ? SUGESTAO.exec(linhas[i + 1].replace(/\x1b\[[0-9;]*m/g, ''))
@@ -132,13 +132,13 @@ export class Verificador {
         i++;
       }
 
-      // O código AL é o que liga o erro ao `alloy explain`.
+      // O código AFT é o que liga o erro ao `aft explain`.
       const codigo = /\bDF\d{4}\b/.exec(mensagem);
       if (codigo) {
         diagnostico.code = {
           value: codigo[0],
           target: vscode.Uri.parse(
-            `https://alloy-lang.com.br/docs/erros/${codigo[0].toLowerCase()}`,
+            `https://aft.estevamsouza.com.br/docs/erros/${codigo[0].toLowerCase()}`,
           ),
         };
       }

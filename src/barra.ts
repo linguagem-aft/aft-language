@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import { executavel, rodar } from './alloy';
+import { executavel, rodar } from './aft';
 
 /**
  * A barra de status: o que a extensão sabe, sempre visível.
@@ -10,7 +10,7 @@ import { executavel, rodar } from './alloy';
  *
  * Cinco itens, e cada um responde uma pergunta que se faz o tempo todo:
  *
- *     Alloy 1.0.0    qual interpretador está sendo usado?
+ *     Aft 1.0.0    qual interpretador está sendo usado?
  *     2 erros, 5 avisos  este arquivo está limpo?
  *     O(n²)             a ação onde o cursor está custa quanto?
  *     ▷                 rodar
@@ -39,7 +39,7 @@ type Config = {
 };
 
 function config(): Config {
-  const c = vscode.workspace.getConfiguration('alloy.barra');
+  const c = vscode.workspace.getConfiguration('aft.barra');
   return {
     principal: c.get('principal', true),
     diagnosticos: c.get('diagnosticos', true),
@@ -62,13 +62,13 @@ export class Barra implements vscode.Disposable {
   constructor(private contexto: vscode.ExtensionContext) {
     // A ordem na barra é a ordem de leitura: o que é sempre verdade à
     // esquerda, o que muda a cada arquivo à direita.
-    this.principal = this.item(102, 'alloy.menu');
-    this.executar = this.item(101, 'alloy.rodar');
+    this.principal = this.item(102, 'aft.menu');
+    this.executar = this.item(101, 'aft.rodar');
     this.diagnosticos = this.item(100, 'workbench.actions.view.problems');
-    this.complexidade = this.item(99, 'alloy.complexidade');
-    this.testes = this.item(98, 'alloy.testar');
+    this.complexidade = this.item(99, 'aft.complexidade');
+    this.testes = this.item(98, 'aft.testar');
 
-    this.principal.text = '$(flame) Alloy';
+    this.principal.text = '$(flame) Aft';
     this.principal.tooltip = 'O que a extensão sabe fazer';
     this.executar.text = '$(play)';
     this.executar.tooltip = 'Rodar este arquivo (Ctrl+F5)';
@@ -79,7 +79,7 @@ export class Barra implements vscode.Disposable {
       vscode.window.onDidChangeTextEditorSelection((e) =>
         this.pintarComplexidade(e.textEditor)),
       vscode.workspace.onDidChangeConfiguration((e) => {
-        if (e.affectsConfiguration('alloy.barra')) this.atualizar();
+        if (e.affectsConfiguration('aft.barra')) this.atualizar();
       }),
     );
     void this.descobrirVersao();
@@ -97,10 +97,10 @@ export class Barra implements vscode.Disposable {
 
   atualizar() {
     const editor = vscode.window.activeTextEditor;
-    const nosso = editor?.document.languageId === 'alloy';
+    const nosso = editor?.document.languageId === 'aft';
     const c = config();
 
-    // Fora de um .al, a barra some inteira. Um item de outra linguagem
+    // Fora de um .aft, a barra some inteira. Um item de outra linguagem
     // ocupando espaço é ruído — e a barra é compartilhada com todas as
     // outras extensões instaladas.
     for (const [item, ligado] of [
@@ -131,13 +131,13 @@ export class Barra implements vscode.Disposable {
       }
     }
     this.principal.text = this.versao
-      ? `$(flame) Alloy ${this.versao}`
-      : '$(flame) Alloy';
+      ? `$(flame) Aft ${this.versao}`
+      : '$(flame) Aft';
     // O caminho do interpretador na dica resolve a dúvida mais cara da
     // extensão: por que o editor discorda do terminal. Quase sempre é
     // uma instalação velha no PATH, e a resposta está aqui.
     this.principal.tooltip = new vscode.MarkdownString(
-      `**Alloy${this.versao ? ` ${this.versao}` : ''}**\n\n` +
+      `**Aft${this.versao ? ` ${this.versao}` : ''}**\n\n` +
       (caminho ? `Interpretador: \`${caminho}\`\n\n`
                : '_Interpretador não encontrado._\n\n') +
       'Clique para ver tudo o que a extensão faz.');
@@ -145,7 +145,7 @@ export class Barra implements vscode.Disposable {
 
   private pintarDiagnosticos() {
     const editor = vscode.window.activeTextEditor;
-    if (editor?.document.languageId !== 'alloy') return;
+    if (editor?.document.languageId !== 'aft') return;
 
     const lista = vscode.languages.getDiagnostics(editor.document.uri);
     const erros = lista.filter(
@@ -180,7 +180,7 @@ export class Barra implements vscode.Disposable {
    * seguinte — e é por isso que ela segue o cursor.
    */
   private pintarComplexidade(editor: vscode.TextEditor | undefined) {
-    if (!editor || editor.document.languageId !== 'alloy') return;
+    if (!editor || editor.document.languageId !== 'aft') return;
     const achada = acaoDoCursor(editor);
     if (!achada) {
       this.complexidade.hide();
@@ -302,61 +302,61 @@ export async function abrirMenu() {
     {
       rotulo: 'Rodar',
       itens: [
-        ['$(play) Rodar este arquivo', 'alloy.rodar', 'Ctrl+F5'],
-        ['$(watch) Rodar e medir o tempo', 'alloy.rodarComTempo', ''],
-        ['$(bug) Rodar com --debug', 'alloy.rodarDepurando', ''],
-        ['$(debug-alt) Depurar no editor', 'alloy.depurarNoEditor', 'F5'],
-        ['$(terminal) Abrir o REPL', 'alloy.repl', ''],
+        ['$(play) Rodar este arquivo', 'aft.rodar', 'Ctrl+F5'],
+        ['$(watch) Rodar e medir o tempo', 'aft.rodarComTempo', ''],
+        ['$(bug) Rodar com --debug', 'aft.rodarDepurando', ''],
+        ['$(debug-alt) Depurar no editor', 'aft.depurarNoEditor', 'F5'],
+        ['$(terminal) Abrir o REPL', 'aft.repl', ''],
       ],
     },
     {
       rotulo: 'Conferir',
       itens: [
-        ['$(check) Analisar (check)', 'alloy.verificar', ''],
-        ['$(law) Lint', 'alloy.lint', ''],
-        ['$(wand) Formatar', 'alloy.formatar', ''],
-        ['$(tools) Corrigir o que dá', 'alloy.corrigir', ''],
-        ['$(list-unordered) Listar os erros da linguagem', 'alloy.listarErros', ''],
+        ['$(check) Analisar (check)', 'aft.verificar', ''],
+        ['$(law) Lint', 'aft.lint', ''],
+        ['$(wand) Formatar', 'aft.formatar', ''],
+        ['$(tools) Corrigir o que dá', 'aft.corrigir', ''],
+        ['$(list-unordered) Listar os erros da linguagem', 'aft.listarErros', ''],
       ],
     },
     {
       rotulo: 'Testar',
       itens: [
-        ['$(beaker) Rodar os testes', 'alloy.testar', ''],
-        ['$(shield) Cobertura', 'alloy.cobertura', ''],
-        ['$(dashboard) Medir desempenho', 'alloy.medirDesempenho', ''],
+        ['$(beaker) Rodar os testes', 'aft.testar', ''],
+        ['$(shield) Cobertura', 'aft.cobertura', ''],
+        ['$(dashboard) Medir desempenho', 'aft.medirDesempenho', ''],
       ],
     },
     {
       rotulo: 'Entender',
       itens: [
-        ['$(graph) Complexidade deste arquivo', 'alloy.complexidade', ''],
-        ['$(symbol-numeric) Escala Big-O', 'alloy.escalaBigO', ''],
-        ['$(flame) Perfilar', 'alloy.perfilar', ''],
-        ['$(list-tree) Ver a AST', 'alloy.verAst', ''],
-        ['$(symbol-keyword) Ver os tokens', 'alloy.verTokens', ''],
-        ['$(graph-line) Estatísticas do projeto', 'alloy.verEstatisticas', ''],
+        ['$(graph) Complexidade deste arquivo', 'aft.complexidade', ''],
+        ['$(symbol-numeric) Escala Big-O', 'aft.escalaBigO', ''],
+        ['$(flame) Perfilar', 'aft.perfilar', ''],
+        ['$(list-tree) Ver a AST', 'aft.verAst', ''],
+        ['$(symbol-keyword) Ver os tokens', 'aft.verTokens', ''],
+        ['$(graph-line) Estatísticas do projeto', 'aft.verEstatisticas', ''],
       ],
     },
     {
       rotulo: 'Projeto',
       itens: [
-        ['$(new-folder) Novo projeto', 'alloy.novoProjeto', ''],
-        ['$(info) Informações do projeto', 'alloy.infoDoProjeto', ''],
-        ['$(package) Instalar dependências', 'alloy.instalarPacotes', ''],
-        ['$(add) Acrescentar pacote', 'alloy.acrescentarPacote', ''],
-        ['$(search) Procurar pacote', 'alloy.procurarPacote', ''],
-        ['$(cloud) DevOps: gerar artefatos', 'alloy.devops', ''],
-        ['$(pulse) DevOps: doctor', 'alloy.devopsDoctor', ''],
+        ['$(new-folder) Novo projeto', 'aft.novoProjeto', ''],
+        ['$(info) Informações do projeto', 'aft.infoDoProjeto', ''],
+        ['$(package) Instalar dependências', 'aft.instalarPacotes', ''],
+        ['$(add) Acrescentar pacote', 'aft.acrescentarPacote', ''],
+        ['$(search) Procurar pacote', 'aft.procurarPacote', ''],
+        ['$(cloud) DevOps: gerar artefatos', 'aft.devops', ''],
+        ['$(pulse) DevOps: doctor', 'aft.devopsDoctor', ''],
       ],
     },
     {
       rotulo: 'Ajuda',
       itens: [
-        ['$(book) Documentação', 'alloy.documentacao', ''],
-        ['$(question) Por que este erro?', 'alloy.porQue', ''],
+        ['$(book) Documentação', 'aft.documentacao', ''],
+        ['$(question) Por que este erro?', 'aft.porQue', ''],
         ['$(refresh) Reiniciar o servidor de linguagem',
-         'alloy.reiniciarServidor', ''],
+         'aft.reiniciarServidor', ''],
       ],
     },
   ];
@@ -372,7 +372,7 @@ export async function abrirMenu() {
   }
 
   const escolhido = await vscode.window.showQuickPick(opcoes, {
-    title: 'Alloy',
+    title: 'Aft',
     placeHolder: 'O que você quer fazer?',
     matchOnDescription: true,
   });

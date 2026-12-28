@@ -7,7 +7,7 @@
  * quem faz isso três vezes para de fazer.
  *
  * Nada aqui repete a tabela de palavras nem o mapa de documentação. A
- * lista vem de `alloy palavras --json` e o link vem do próprio hover
+ * lista vem de `aft palavras --json` e o link vem do próprio hover
  * do LSP, que já o carrega. Uma segunda cópia divergiria da primeira, e
  * um link quebrado num cartão é pior que nenhum link: gasta a confiança
  * de quem clicou.
@@ -15,9 +15,9 @@
 
 import * as vscode from 'vscode';
 
-import { exigirExecutavel, rodar } from './alloy';
+import { exigirExecutavel, rodar } from './aft';
 
-/** Uma palavra, como `alloy palavras --json` a entrega. */
+/** Uma palavra, como `aft palavras --json` a entrega. */
 interface Palavra {
   palavra: string;
   explicacao: string;
@@ -51,9 +51,9 @@ function linkDoHover(hovers: vscode.Hover[]): string | undefined {
  */
 export async function abrirDocDoSimbolo(): Promise<void> {
   const editor = vscode.window.activeTextEditor;
-  if (!editor || editor.document.languageId !== 'alloy') {
+  if (!editor || editor.document.languageId !== 'aft') {
     vscode.window.showInformationMessage(
-      'Alloy: abra um arquivo .al e ponha o cursor sobre um nome.',
+      'Aft: abra um arquivo .aft e ponha o cursor sobre um nome.',
     );
     return;
   }
@@ -71,8 +71,8 @@ export async function abrirDocDoSimbolo(): Promise<void> {
     );
     vscode.window.showInformationMessage(
       palavra
-        ? `Alloy: não há página para '${palavra}'.`
-        : 'Alloy: ponha o cursor sobre um nome.',
+        ? `Aft: não há página para '${palavra}'.`
+        : 'Aft: ponha o cursor sobre um nome.',
     );
     return;
   }
@@ -82,7 +82,7 @@ export async function abrirDocDoSimbolo(): Promise<void> {
 /**
  * A lista das 100 palavras, com o exemplo e o caminho para a doc.
  *
- * A lista sai da CLI (`alloy palavras --json`), que a lê do mesmo
+ * A lista sai da CLI (`aft palavras --json`), que a lê do mesmo
  * arquivo que alimenta o hover e a página do site. Já esteve escrita em
  * dois lugares, e os dois divergiram.
  */
@@ -96,8 +96,8 @@ export async function palavrasReservadas(): Promise<void> {
     palavras = JSON.parse(r.saida) as Palavra[];
   } catch {
     vscode.window.showErrorMessage(
-      'Alloy: não consegui ler a lista de palavras. ' +
-        "Confira 'alloy palavras --json' no terminal.",
+      'Aft: não consegui ler a lista de palavras. ' +
+        "Confira 'aft palavras --json' no terminal.",
     );
     return;
   }
@@ -110,7 +110,7 @@ export async function palavrasReservadas(): Promise<void> {
       palavra: p,
     })),
     {
-      title: `Alloy — ${palavras.length} palavras`,
+      title: `Aft — ${palavras.length} palavras`,
       placeHolder: 'procure por nome ou pelo que faz',
       matchOnDetail: true,
     },
@@ -138,7 +138,7 @@ export async function palavrasReservadas(): Promise<void> {
   if (acao.id === 'ver') {
     const documento = await vscode.workspace.openTextDocument({
       content: `// ${palavra} — ${escolha.palavra.explicacao}\n// ${doc}\n\n${exemplo}\n`,
-      language: 'alloy',
+      language: 'aft',
     });
     await vscode.window.showTextDocument(documento, {
       viewColumn: vscode.ViewColumn.Beside,
@@ -149,7 +149,7 @@ export async function palavrasReservadas(): Promise<void> {
 
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
-    vscode.window.showInformationMessage('Alloy: abra um arquivo primeiro.');
+    vscode.window.showInformationMessage('Aft: abra um arquivo primeiro.');
     return;
   }
   await editor.edit((edicao) => {
@@ -157,16 +157,16 @@ export async function palavrasReservadas(): Promise<void> {
   });
 }
 
-/** Aplica um dos três temas de cor do Alloy. */
+/** Aplica um dos três temas de cor do Aft. */
 export async function temaDeCores(): Promise<void> {
   const escolha = await vscode.window.showQuickPick(
     [
-      { label: '$(color-mode) Alloy Escuro', tema: 'Alloy Escuro' },
-      { label: '$(color-mode) Alloy Claro', tema: 'Alloy Claro' },
-      { label: '$(color-mode) Alloy Meia-noite', tema: 'Alloy Meia-noite' },
+      { label: '$(color-mode) Aft Escuro', tema: 'Aft Escuro' },
+      { label: '$(color-mode) Aft Claro', tema: 'Aft Claro' },
+      { label: '$(color-mode) Aft Meia-noite', tema: 'Aft Meia-noite' },
     ],
     {
-      title: 'Tema de cores do Alloy',
+      title: 'Tema de cores do Aft',
       placeHolder: 'cada família de palavra tem a cor dela nos três',
     },
   );
@@ -180,14 +180,14 @@ export async function temaDeCores(): Promise<void> {
 }
 
 /**
- * O idioma das mensagens do Alloy.
+ * O idioma das mensagens do Aft.
  *
- * O runtime fala português por padrão e `AL_IDIOMA=en` volta ao inglês —
+ * O runtime fala português por padrão e `AFT_IDIOMA=en` volta ao inglês —
  * que é a forma que aparece em toda busca na internet, e por isso a que
  * se quer ao reportar um bug.
  */
 export async function idioma(): Promise<void> {
-  const config = vscode.workspace.getConfiguration('alloy');
+  const config = vscode.workspace.getConfiguration('aft');
   const atual = config.get<string>('idioma') ?? 'pt';
 
   const escolha = await vscode.window.showQuickPick(
@@ -211,7 +211,7 @@ export async function idioma(): Promise<void> {
 
   await config.update('idioma', escolha.valor, vscode.ConfigurationTarget.Global);
   vscode.window.showInformationMessage(
-    `Alloy: mensagens em ${escolha.valor === 'pt' ? 'português' : 'inglês'}. ` +
+    `Aft: mensagens em ${escolha.valor === 'pt' ? 'português' : 'inglês'}. ` +
       'Vale para o que a extensão rodar daqui em diante.',
   );
 }

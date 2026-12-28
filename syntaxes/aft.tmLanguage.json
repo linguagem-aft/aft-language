@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
-  "name": "Alloy",
-  "scopeName": "source.alloy",
+  "name": "Aft",
+  "scopeName": "source.aft",
   "fileTypes": [
-    "al"
+    "aft"
   ],
   "patterns": [
     {
@@ -53,36 +53,36 @@
     "comentarios": {
       "patterns": [
         {
-          "name": "comment.line.double-slash.alloy",
+          "name": "comment.line.double-slash.aft",
           "match": "//(?![\\d(\\s]*[\\d(])[^\\n]*"
         },
         {
-          "name": "comment.line.number-sign.alloy",
+          "name": "comment.line.number-sign.aft",
           "match": "#[^\\n]*"
         }
       ]
     },
     "interpolacao": {
-      "name": "string.interpolated.alloy",
+      "name": "string.interpolated.aft",
       "begin": "\\$\"",
       "end": "\"",
       "patterns": [
         {
-          "name": "constant.character.escape.alloy",
+          "name": "constant.character.escape.aft",
           "match": "\\\\."
         },
         {
-          "name": "meta.embedded.expression.alloy",
+          "name": "meta.embedded.expression.aft",
           "begin": "\\{",
           "end": "\\}",
           "beginCaptures": {
             "0": {
-              "name": "punctuation.section.embedded.alloy"
+              "name": "punctuation.section.embedded.aft"
             }
           },
           "endCaptures": {
             "0": {
-              "name": "punctuation.section.embedded.alloy"
+              "name": "punctuation.section.embedded.aft"
             }
           },
           "patterns": [
@@ -96,28 +96,28 @@
     "textos": {
       "patterns": [
         {
-          "name": "string.quoted.triple.alloy",
+          "name": "string.quoted.triple.aft",
           "begin": "\"\"\"",
           "end": "\"\"\""
         },
         {
-          "name": "string.quoted.double.alloy",
+          "name": "string.quoted.double.aft",
           "begin": "\"",
           "end": "\"",
           "patterns": [
             {
-              "name": "constant.character.escape.alloy",
+              "name": "constant.character.escape.aft",
               "match": "\\\\."
             }
           ]
         },
         {
-          "name": "string.quoted.single.alloy",
+          "name": "string.quoted.single.aft",
           "begin": "'",
           "end": "'",
           "patterns": [
             {
-              "name": "constant.character.escape.alloy",
+              "name": "constant.character.escape.aft",
               "match": "\\\\."
             }
           ]
@@ -127,23 +127,23 @@
     "numeros": {
       "patterns": [
         {
-          "name": "constant.numeric.hex.alloy",
+          "name": "constant.numeric.hex.aft",
           "match": "\\b0[xX][0-9a-fA-F_]+\\b"
         },
         {
-          "name": "constant.numeric.binary.alloy",
+          "name": "constant.numeric.binary.aft",
           "match": "\\b0[bB][01_]+\\b"
         },
         {
-          "name": "constant.numeric.decimal.alloy",
+          "name": "constant.numeric.decimal.aft",
           "match": "\\b\\d[\\d_]*(\\.\\d[\\d_]*)?[dD]\\b"
         },
         {
-          "name": "constant.numeric.float.alloy",
+          "name": "constant.numeric.float.aft",
           "match": "\\b\\d[\\d_]*\\.\\d[\\d_]*([eE][+-]?\\d+)?\\b"
         },
         {
-          "name": "constant.numeric.integer.alloy",
+          "name": "constant.numeric.integer.aft",
           "match": "\\b\\d[\\d_]*\\b"
         }
       ]
@@ -151,111 +151,111 @@
     "palavras": {
       "patterns": [
         {
-          "name": "keyword.control.conditional.alloy",
+          "name": "keyword.control.conditional.aft",
           "match": "\\b(otherwise|default|given|match|point|orif|when)\\b"
         },
         {
-          "name": "keyword.control.loop.alloy",
+          "name": "keyword.control.loop.aft",
           "match": "\\b(perform|persist|cycle|from|halt|skip|step|to)\\b"
         },
         {
-          "name": "keyword.control.flow.alloy",
+          "name": "keyword.control.flow.aft",
           "match": "\\b(propagate|trigger|defer|yield|emit|wait|out)\\b"
         },
         {
-          "name": "keyword.control.exception.alloy",
+          "name": "keyword.control.exception.aft",
           "match": "\\b(validate|monitor|recover|assert|ensure|handle|guard|retry)\\b"
         },
         {
-          "name": "keyword.control.import.alloy",
+          "name": "keyword.control.import.aft",
           "match": "\\b(adopt|relay|using|as)\\b"
         },
         {
-          "name": "storage.type.alloy",
+          "name": "storage.type.aft",
           "match": "\\b(blueprint|channel|action|lambda|record|stream|frame|trait|enum)\\b"
         },
         {
-          "name": "storage.modifier.alloy",
+          "name": "storage.modifier.aft",
           "match": "\\b(extends|shadow|static|steady|with)\\b"
         },
         {
-          "name": "storage.modifier.alloy",
+          "name": "storage.modifier.aft",
           "match": "\\b(protected|abstract|operator|private|final)\\b(?!\\s*:|\\[)(?!\\(|\\s*(?::=|=(?!=)|[-+*/%]=|[.,)\\]}+*%<>?]|$)|\\s+(?:is|isnt|bigger|smaller|bigger_eq|smaller_eq|and|or|in|given|otherwise)\\b)"
         },
         {
-          "name": "storage.modifier.alloy",
+          "name": "storage.modifier.aft",
           "match": "\\b(slots|get|set)\\b(?!\\(|\\s*(?::=|=(?!=)|[-+*/%]=|[.,)\\]}+*%<>?]|$)|\\s+(?:is|isnt|bigger|smaller|bigger_eq|smaller_eq|and|or|in|given|otherwise)\\b)"
         },
         {
-          "name": "keyword.other.oop.alloy",
+          "name": "keyword.other.oop.aft",
           "match": "\\b(delete|spawn|root|self)\\b"
         },
         {
-          "name": "storage.modifier.oop.alloy",
+          "name": "storage.modifier.oop.aft",
           "match": "\\b(exclusive|internal|overload|override|readonly|sealed|lazy|meta)\\b(?!\\s*:|\\[)(?!\\(|\\s*(?::=|=(?!=)|[-+*/%]=|[.,)\\]}+*%<>?]|$)|\\s+(?:is|isnt|bigger|smaller|bigger_eq|smaller_eq|and|or|in|given|otherwise)\\b)"
         },
         {
-          "name": "keyword.other.contract.alloy",
+          "name": "keyword.other.contract.aft",
           "match": "\\b(invariant|contract|promises|augment|expects)\\b(?!\\s*:|\\[)(?!\\(|\\s*(?::=|=(?!=)|[-+*/%]=|[.,)\\]}+*%<>?]|$)|\\s+(?:is|isnt|bigger|smaller|bigger_eq|smaller_eq|and|or|in|given|otherwise)\\b)"
         },
         {
-          "name": "keyword.other.tipo.alloy",
+          "name": "keyword.other.tipo.aft",
           "match": "\\b(comptime|opaque|where|type)\\b(?!\\s*:|\\[)(?!\\(|\\s*(?::=|=(?!=)|[-+*/%]=|[.,)\\]}+*%<>?]|$)|\\s+(?:is|isnt|bigger|smaller|bigger_eq|smaller_eq|and|or|in|given|otherwise)\\b)"
         },
         {
-          "name": "keyword.other.async.alloy",
+          "name": "keyword.other.async.aft",
           "match": "\\b(parallel|observe|thread|async|await|pulse)\\b"
         },
         {
-          "name": "keyword.other.data.alloy",
+          "name": "keyword.other.data.aft",
           "match": "\\b(distill|inspect|predict|typeof|forge|morph|train|cast|sift)\\b"
         },
         {
-          "name": "keyword.other.meta.alloy",
+          "name": "keyword.other.meta.aft",
           "match": "\\b(mark)\\b"
         },
         {
-          "name": "keyword.other.kiln.alloy",
+          "name": "keyword.other.kiln.aft",
           "match": "\\b(middleware|redirect|respond|ignite|render|server|after|mount|route)\\b(?!\\s*:|\\[)(?!\\(|\\s*(?::=|=(?!=)|[-+*/%]=|[.,)\\]}+*%<>?]|$)|\\s+(?:is|isnt|bigger|smaller|bigger_eq|smaller_eq|and|or|in|given|otherwise)\\b)"
         },
         {
-          "name": "keyword.other.kiln.alloy",
+          "name": "keyword.other.kiln.aft",
           "match": "\\b(assets|views)\\b(?!\\(|\\s*(?::=|=(?!=)|[-+*/%]=|[.,)\\]}+*%<>?]|$)|\\s+(?:is|isnt|bigger|smaller|bigger_eq|smaller_eq|and|or|in|given|otherwise)\\b)"
         },
         {
-          "name": "keyword.other.crucible.alloy",
+          "name": "keyword.other.crucible.aft",
           "match": "\\b(crucible|fixture|pending|provide|expect|repeat|tagged|within|bench|trial|only)\\b(?!\\s*:|\\[)(?!\\(|\\s*(?::=|=(?!=)|[-+*/%]=|[.,)\\]}+*%<>?]|$)|\\s+(?:is|isnt|bigger|smaller|bigger_eq|smaller_eq|and|or|in|given|otherwise)\\b)"
         },
         {
-          "name": "keyword.other.crucible.alloy",
+          "name": "keyword.other.crucible.aft",
           "match": "\\b(teardown|setup)\\b(?!\\(|\\s*(?::=|=(?!=)|[-+*/%]=|[.,)\\]}+*%<>?]|$)|\\s+(?:is|isnt|bigger|smaller|bigger_eq|smaller_eq|and|or|in|given|otherwise)\\b)"
         },
         {
-          "name": "keyword.operator.word.alloy",
+          "name": "keyword.operator.word.aft",
           "match": "\\b(smaller_eq|bigger_eq|smaller|bigger|isnt|and|not|in|is|or)\\b"
         },
         {
-          "name": "keyword.operator.word.alloy",
+          "name": "keyword.operator.word.aft",
           "match": "\\b(band|bxor|bor|shl|shr)\\b(?!\\s*:|\\[)(?!\\(|\\s*(?::=|=(?!=)|[-+*/%]=|[.,)\\]}+*%<>?]|$)|\\s+(?:is|isnt|bigger|smaller|bigger_eq|smaller_eq|and|or|in|given|otherwise)\\b)"
         },
         {
-          "name": "constant.language.alloy",
+          "name": "constant.language.aft",
           "match": "\\b(void|yes|no)\\b"
         }
       ]
     },
     "tipos": {
-      "name": "support.type.alloy",
+      "name": "support.type.aft",
       "match": "\\b(Boolean|Cluster|Integer|Action|Record|Server|Stream|String|Float|Frame|Vault|Void|Any)\\b"
     },
     "decoradores": {
       "match": "\\b(mark)\\s+(@[A-Za-z_][\\w.]*)",
       "captures": {
         "1": {
-          "name": "keyword.other.meta.alloy"
+          "name": "keyword.other.meta.aft"
         },
         "2": {
-          "name": "entity.name.function.decorator.alloy"
+          "name": "entity.name.function.decorator.aft"
         }
       }
     },
@@ -263,10 +263,10 @@
       "match": "\\b(route)\\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|ANY)\\b",
       "captures": {
         "1": {
-          "name": "keyword.other.kiln.alloy"
+          "name": "keyword.other.kiln.aft"
         },
         "2": {
-          "name": "constant.language.http.alloy"
+          "name": "constant.language.http.aft"
         }
       }
     },
@@ -276,10 +276,10 @@
           "match": "\\b(action)\\s+([^\\W\\d]\\w*)",
           "captures": {
             "1": {
-              "name": "storage.type.alloy"
+              "name": "storage.type.aft"
             },
             "2": {
-              "name": "entity.name.function.alloy"
+              "name": "entity.name.function.aft"
             }
           }
         },
@@ -287,10 +287,10 @@
           "match": "\\b(blueprint|record|enum|trait)\\s+([^\\W\\d]\\w*)",
           "captures": {
             "1": {
-              "name": "storage.type.alloy"
+              "name": "storage.type.aft"
             },
             "2": {
-              "name": "entity.name.type.alloy"
+              "name": "entity.name.type.aft"
             }
           }
         },
@@ -298,10 +298,10 @@
           "match": "\\b(contract|augment)\\s+([^\\W\\d]\\w*)",
           "captures": {
             "1": {
-              "name": "keyword.other.contract.alloy"
+              "name": "keyword.other.contract.aft"
             },
             "2": {
-              "name": "entity.name.type.alloy"
+              "name": "entity.name.type.aft"
             }
           }
         },
@@ -309,10 +309,10 @@
           "match": "\\b(type)\\s+([^\\W\\d]\\w*)",
           "captures": {
             "1": {
-              "name": "keyword.other.tipo.alloy"
+              "name": "keyword.other.tipo.aft"
             },
             "2": {
-              "name": "entity.name.type.alloy"
+              "name": "entity.name.type.aft"
             }
           }
         },
@@ -320,10 +320,10 @@
           "match": "\\b(extends)\\s+([^\\W\\d]\\w*)",
           "captures": {
             "1": {
-              "name": "storage.modifier.alloy"
+              "name": "storage.modifier.aft"
             },
             "2": {
-              "name": "entity.name.type.alloy"
+              "name": "entity.name.type.aft"
             }
           }
         },
@@ -331,10 +331,10 @@
           "match": "\\b(spawn)\\s+([^\\W\\d]\\w*)",
           "captures": {
             "1": {
-              "name": "keyword.other.oop.alloy"
+              "name": "keyword.other.oop.aft"
             },
             "2": {
-              "name": "entity.name.type.alloy"
+              "name": "entity.name.type.aft"
             }
           }
         },
@@ -342,10 +342,10 @@
           "match": "\\b(steady)\\s+([^\\W\\d]\\w*)",
           "captures": {
             "1": {
-              "name": "storage.modifier.alloy"
+              "name": "storage.modifier.aft"
             },
             "2": {
-              "name": "variable.other.constant.alloy"
+              "name": "variable.other.constant.aft"
             }
           }
         },
@@ -353,27 +353,27 @@
           "match": "\\b(server)\\s+([^\\W\\d]\\w*)",
           "captures": {
             "1": {
-              "name": "keyword.other.kiln.alloy"
+              "name": "keyword.other.kiln.aft"
             },
             "2": {
-              "name": "entity.name.type.alloy"
+              "name": "entity.name.type.aft"
             }
           }
         }
       ]
     },
     "globais": {
-      "name": "support.function.builtin.alloy",
+      "name": "support.function.builtin.aft",
       "match": "\\b(base64_decode|base64_encode|last_index_of|regex_extract|regex_findall|combinations|permutations|regex_search|removeprefix|removesuffix|assert_type|default_val|frequencies|get_methods|hash_sha256|invert_dict|is_callable|merge_dicts|regex_count|regex_match|regex_split|reverse_str|__expect__|accumulate|capitalize|class_name|complement|constantly|expandtabs|find_first|get_fields|get_parent|has_method|instanceof|interleave|is_boolean|is_integer|percentile|regex_test|repeat_val|rpartition|splitlines|startswith|count_str|deep_copy|enumerate|factorial|find_last|from_json|has_field|is_finite|is_number|is_string|isnumeric|pad_start|partition|regex_sub|substring|timestamp|coalesce|contains|endswith|flat_map|hash_md5|identity|includes|index_of|is_empty|is_float|linhagem|reversed|swapcase|template|validate|variance|zip_with|MAX_INT|MIN_INT|NEWLINE|char_at|cluster|compose|default|degrees|env_var|flatten|get_mro|is_dict|is_list|is_void|isalnum|isalpha|isascii|isdigit|islower|isspace|istitle|isupper|memoize|none_of|pad_end|partial|pipe_fn|product|radians|randint|replace|shuffle|to_json|append|center|choice|concat|decode|encode|exists|filter|format|freeze|insert|is_inf|is_nan|lstrip|median|random|reduce|remove|repeat|rotate|rstrip|sample|sorted|unique|values|EMPTY|atan2|chain|chunk|clamp|count|curry|every|first|float|floor|hypot|index|input|items|lines|ljust|log10|lower|range|rfind|rjust|round|sleep|slice|split|stdev|strip|title|unzip|upper|vault|words|zfill|acos|asin|atan|bool|cast|cbrt|ceil|char|comb|drop|e_um|find|hash|join|keys|last|lerp|log2|mean|mode|omit|once|perm|pick|repr|scan|sign|some|sqrt|take|thaw|time|trim|type|uuid|INF|NAN|TAB|TAU|abs|cos|exp|gcd|int|lcm|len|log|map|max|min|ord|pop|pow|set|sin|str|sum|tan|tap|zip|PI|id|E)\\b(?=\\s*\\()"
     },
     "modulos": {
       "patterns": [
         {
-          "name": "support.class.module.alloy",
+          "name": "support.class.module.aft",
           "match": "(?<=\\bArcane\\.)(Vulnerabilidades|Vulnerabilities|Serialization|Certificados|Certificates|Transacional|Collections|Deprecation|Ecossistema|Integridade|Privacidade|Algorithms|Algoritmos|Assinatura|Cabecalhos|Capacidade|Compilador|Concurrent|Functional|Principios|Analytics|Detection|Estrutura|Gramatica|Integrity|Qualidade|Resultado|Seguranca|Signature|Consulta|Corrente|Crucible|Database|Deteccao|Endereco|Evolucao|Observar|Paralelo|Passkeys|Percurso|Pipeline|Politica|Reactive|Security|Telegram|WebAuthn|Archive|Arduino|Bigorna|Binario|Decimal|Desktop|Dominio|Eventos|Fachada|Grammar|Headers|Injecao|Interop|Logging|Memoria|Network|Objetos|Observe|Padroes|Parquet|Privacy|Process|Quality|Reativo|Reflexo|Vitrine|Brasil|Bridge|Chaves|Cortex|Crypto|Domain|GitHub|Inicio|Janela|Nativo|OpenID|Painel|Perfil|Policy|Quadro|Reator|Result|Server|Sinais|Stream|Struct|Async|Banco|Bench|Brasa|Bytes|Color|Email|Exato|Excel|Fluxo|Forge|Lavra|Macro|Malha|Ponte|Posse|Regex|Serde|Tipos|Zynio|Alvo|Data|Html|Http|Iter|Keys|Kiln|Laco|Lago|Lake|Math|Mesh|Meta|OIDC|Rede|Test|Text|Time|Xlsx|API|Abi|Bot|Cli|Cor|DDD|Dsl|Est|IoT|Log|Net|Stm|Url|Web|Zip|DB|DI|IO|JS|OS|QR|C)\\b"
         },
         {
-          "name": "support.class.module.alloy",
+          "name": "support.class.module.aft",
           "match": "(?<!\\.)\\b(Arcane|Vulnerabilidades|Vulnerabilities|Serialization|Certificados|Certificates|Transacional|Collections|Deprecation|Ecossistema|Integridade|Privacidade|Algorithms|Algoritmos|Assinatura|Cabecalhos|Capacidade|Compilador|Concurrent|Functional|Principios|Analytics|Detection|Estrutura|Gramatica|Integrity|Qualidade|Resultado|Seguranca|Signature|Consulta|Corrente|Crucible|Database|Deteccao|Endereco|Evolucao|Observar|Paralelo|Passkeys|Percurso|Pipeline|Politica|Reactive|Security|Telegram|WebAuthn|Archive|Arduino|Bigorna|Binario|Decimal|Desktop|Dominio|Eventos|Fachada|Grammar|Headers|Injecao|Interop|Logging|Memoria|Network|Objetos|Observe|Padroes|Parquet|Privacy|Process|Quality|Reativo|Reflexo|Vitrine|Brasil|Bridge|Chaves|Cortex|Crypto|Domain|GitHub|Inicio|Janela|Nativo|OpenID|Painel|Perfil|Policy|Quadro|Reator|Result|Server|Sinais|Stream|Struct|Async|Banco|Bench|Brasa|Bytes|Color|Email|Exato|Excel|Fluxo|Forge|Lavra|Macro|Malha|Ponte|Posse|Regex|Serde|Tipos|Zynio|Alvo|Data|Html|Http|Iter|Keys|Kiln|Laco|Lago|Lake|Math|Mesh|Meta|OIDC|Rede|Test|Text|Time|Xlsx|API|Abi|Bot|Cli|Cor|DDD|Dsl|Est|IoT|Log|Net|Stm|Url|Web|Zip|DB|DI|IO|JS|OS|QR|C)\\b(?=\\s*\\.)"
         }
       ]
@@ -381,47 +381,47 @@
     "membros": {
       "patterns": [
         {
-          "name": "entity.name.function.call.alloy",
+          "name": "entity.name.function.call.aft",
           "match": "(?<=\\.)(?<!\\.\\.)([^\\W\\d]\\w*)(?=\\s*\\()"
         },
         {
-          "name": "variable.other.property.alloy",
+          "name": "variable.other.property.aft",
           "match": "(?<=\\.)(?<!\\.\\.)([^\\W\\d]\\w*)"
         }
       ]
     },
     "chamadas": {
-      "name": "entity.name.function.call.alloy",
+      "name": "entity.name.function.call.aft",
       "match": "\\b([A-Za-z_]\\w*)\\b(?=\\s*\\()"
     },
     "operadores": {
       "patterns": [
         {
-          "name": "keyword.operator.assignment.alloy",
+          "name": "keyword.operator.assignment.aft",
           "match": ":=|\\+=|-=|\\*=|/=|%="
         },
         {
-          "name": "keyword.operator.pipeline.alloy",
+          "name": "keyword.operator.pipeline.aft",
           "match": ">>"
         },
         {
-          "name": "keyword.operator.arrow.alloy",
+          "name": "keyword.operator.arrow.aft",
           "match": "->|=>"
         },
         {
-          "name": "keyword.operator.nullish.alloy",
+          "name": "keyword.operator.nullish.aft",
           "match": "\\?\\?|\\?\\."
         },
         {
-          "name": "keyword.operator.spread.alloy",
+          "name": "keyword.operator.spread.aft",
           "match": "\\.\\.\\."
         },
         {
-          "name": "keyword.operator.arithmetic.alloy",
+          "name": "keyword.operator.arithmetic.aft",
           "match": "~/|\\*\\*|[+\\-*/%]"
         },
         {
-          "name": "keyword.operator.comparison.alloy",
+          "name": "keyword.operator.comparison.aft",
           "match": "==|!=|<=|>=|<|>"
         }
       ]

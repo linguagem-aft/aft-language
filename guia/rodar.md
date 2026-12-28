@@ -1,6 +1,6 @@
 # Rodar
 
-```alloy
+```aft
 action dobro(n: Integer) -> Integer:
     yield n * 2
 

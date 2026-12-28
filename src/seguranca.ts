@@ -1,5 +1,5 @@
 /**
- * O 'alloy seguranca' sublinhado no editor.
+ * O 'aft seguranca' sublinhado no editor.
  *
  * A varredura é a da CLI. Aqui só se desenha: segredo escrito no código e
  * padrão arriscado viram aviso no painel Problemas, com a dica e a opção
@@ -9,7 +9,7 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
 
-import { exigirExecutavel, json } from './alloy';
+import { exigirExecutavel, json } from './aft';
 import { exigirRaiz } from './tarefas';
 
 interface Achado {
@@ -22,7 +22,7 @@ interface Achado {
   dica: string;
 }
 
-const FONTE = 'Alloy segurança';
+const FONTE = 'Aft segurança';
 let colecao: vscode.DiagnosticCollection;
 
 function desenhar(achados: Achado[], raiz: string): number {
@@ -65,11 +65,11 @@ async function varrerDocumento(d: vscode.TextDocument): Promise<number | null> {
 
 function contar(n: number | null, onde: string): void {
   if (n === null) {
-    vscode.window.showWarningMessage('Alloy: a varredura de segurança não respondeu.');
+    vscode.window.showWarningMessage('Aft: a varredura de segurança não respondeu.');
   } else if (n === 0) {
-    vscode.window.showInformationMessage(`Alloy: nada arriscado ${onde}.`);
+    vscode.window.showInformationMessage(`Aft: nada arriscado ${onde}.`);
   } else {
-    vscode.window.showWarningMessage(`Alloy: ${n} ponto(s) de atenção ${onde}.`);
+    vscode.window.showWarningMessage(`Aft: ${n} ponto(s) de atenção ${onde}.`);
     void vscode.commands.executeCommand('workbench.actions.view.problems');
   }
 }
@@ -77,7 +77,7 @@ function contar(n: number | null, onde: string): void {
 export async function segurancaDoArquivo(): Promise<void> {
   const d = vscode.window.activeTextEditor?.document;
   if (!d || d.uri.scheme !== 'file') {
-    vscode.window.showWarningMessage('Alloy: abra um arquivo primeiro.');
+    vscode.window.showWarningMessage('Aft: abra um arquivo primeiro.');
     return;
   }
   if (!(await exigirExecutavel())) return;
@@ -90,23 +90,23 @@ export async function segurancaDoProjeto(): Promise<void> {
   if (!raiz || !(await exigirExecutavel())) return;
   await vscode.workspace.saveAll(false);
   const achados = await vscode.window.withProgress(
-    { location: vscode.ProgressLocation.Window, title: 'Alloy: procurando segredos e riscos' },
+    { location: vscode.ProgressLocation.Window, title: 'Aft: procurando segredos e riscos' },
     () => varrer('.', raiz));
   colecao.clear();
   contar(achados && desenhar(achados, raiz), 'no projeto');
 }
 
 export function registrar(contexto: vscode.ExtensionContext): void {
-  colecao = vscode.languages.createDiagnosticCollection('alloy-seguranca');
+  colecao = vscode.languages.createDiagnosticCollection('aft-seguranca');
   contexto.subscriptions.push(
     colecao,
     vscode.workspace.onDidSaveTextDocument((d) => {
-      const ligado = vscode.workspace.getConfiguration('alloy')
+      const ligado = vscode.workspace.getConfiguration('aft')
         .get<boolean>('seguranca.aoSalvar', true);
-      if (ligado && d.languageId === 'alloy') void varrerDocumento(d);
+      if (ligado && d.languageId === 'aft') void varrerDocumento(d);
     }),
     vscode.workspace.onDidCloseTextDocument((d) => colecao.delete(d.uri)),
-    vscode.languages.registerCodeActionsProvider({ language: 'alloy' }, {
+    vscode.languages.registerCodeActionsProvider({ language: 'aft' }, {
       provideCodeActions(documento, _faixa, contextoDaAcao) {
         return contextoDaAcao.diagnostics
           .filter((d) => d.source === FONTE)
@@ -117,7 +117,7 @@ export function registrar(contexto: vscode.ExtensionContext): void {
             acao.edit = new vscode.WorkspaceEdit();
             acao.edit.insert(documento.uri,
               documento.lineAt(d.range.start.line).range.end,
-              `    // al: permitir ${d.code}`);
+              `    // aft: permitir ${d.code}`);
             return acao;
           });
       },

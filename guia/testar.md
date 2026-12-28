@@ -1,6 +1,6 @@
 # Testar e conferir
 
-```alloy
+```aft
 crucible "dobro":
     trial "vale para zero":
         expect dobro(0) is 0

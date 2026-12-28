@@ -7,7 +7,7 @@ import time
 
 SEM_MODULO = "out 1\n"
 COM_MODULO = "adopt Arcane.Text as T\nout T.slug(\"a b\")\n"
-CARREGAR = ("import time; a = time.perf_counter(); from alloy import lancador, ponte_motor; "
+CARREGAR = ("import time; a = time.perf_counter(); from aft import lancador, ponte_motor; "
             "b = time.perf_counter(); ponte_motor.carregar(lancador.ponte()); c = time.perf_counter(); "
             "print(f'  importar {(b - a) * 1000:.1f} ms, abrir a biblioteca {(c - b) * 1000:.1f} ms')")
 
@@ -25,10 +25,10 @@ def menor(comando, **mais):
 with tempfile.TemporaryDirectory() as pasta:
     print("python vazio:", menor([sys.executable, "-c", "pass"]))
     for nome, fonte in (("sem módulo", SEM_MODULO), ("com módulo", COM_MODULO)):
-        arq = os.path.join(pasta, "p.al")
+        arq = os.path.join(pasta, "p.aft")
         with open(arq, "w", encoding="utf-8") as f:
             f.write(fonte)
         for motor in "10":
-            print(f"{nome}, motor={motor}:", menor(["alloy", "run", arq], ALLOY_MOTOR=motor))
+            print(f"{nome}, motor={motor}:", menor(["aft", "run", arq], AFT_MOTOR=motor))
     for _ in range(3):
         subprocess.run([sys.executable, "-c", CARREGAR], check=False)

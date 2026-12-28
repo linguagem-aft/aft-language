@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="icone.png" alt="Logo Alloy para VS Code" width="128">
+  <img src="icone.png" alt="Logo Aft para VS Code" width="128">
 </p>
 
-<h1 align="center">Alloy para VS Code</h1>
+<h1 align="center">Aft para VS Code</h1>
 
-<p align="center">Suporte completo à linguagem Alloy (<code>.al</code>): realce, servidor de linguagem, custo de cada ação e depuração.</p>
+<p align="center">Suporte completo à linguagem Aft (<code>.aft</code>): realce, servidor de linguagem, custo de cada ação e depuração.</p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=EstevamSouza.alloy-language"><img alt="Visual Studio Marketplace" src="https://img.shields.io/badge/Marketplace-1.9.0-0078D4"></a>
-  <a href="https://github.com/estevam5s/alloy-language/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/estevam5s/alloy-language/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=EstevamSouza.aft-language"><img alt="Visual Studio Marketplace" src="https://img.shields.io/badge/Marketplace-1.9.0-0078D4"></a>
+  <a href="https://github.com/estevam5s/aft-language/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/estevam5s/aft-language/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="VS Code" src="https://img.shields.io/badge/VS%20Code-1.75.0%2B-2C2C32">
   <img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-2C2C32">
 </p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=EstevamSouza.alloy-language">Marketplace</a> ·
-  <a href="https://lojaextensoes.sysresearch.com.br/itens/EstevamSouza.alloy-language">Encaixe</a> ·
+  <a href="https://marketplace.visualstudio.com/items?itemName=EstevamSouza.aft-language">Marketplace</a> ·
+  <a href="https://lojaextensoes.sysresearch.com.br/itens/EstevamSouza.aft-language">Encaixe</a> ·
   <a href="CHANGELOG.md">Mudanças</a> ·
-  <a href="https://github.com/estevam5s/alloy-language/issues">Problemas</a>
+  <a href="https://github.com/estevam5s/aft-language/issues">Problemas</a>
 </p>
 
 ## Índice
@@ -32,7 +32,7 @@
 - [O painel lateral](#o-painel-lateral)
 - [Atalhos](#atalhos)
 - [177 snippets](#177-snippets)
-- [Tarefas e alloy.toml](#tarefas-e-forgetoml)
+- [Tarefas e aft.toml](#tarefas-e-forgetoml)
 - [Três temas de cor](#três-temas-de-cor)
 - [A barra de status](#a-barra-de-status)
 - [Os testes no painel do editor](#os-testes-no-painel-do-editor)
@@ -53,7 +53,7 @@
 | | |
 |---|---|
 | Atalhos de código | 177 |
-| Linguagens dos atalhos | Alloy |
+| Linguagens dos atalhos | Aft |
 | Comandos | 83 |
 | Temas de cor | 3 (1 claro, 2 escuros) |
 | Definições de ícone | 1 |
@@ -66,13 +66,13 @@
 
 ## Instalação
 
-No VS Code, abra o painel de extensões (`Ctrl+Shift+X`), procure por **Alloy Language** e clique em **Instalar**. Pelo terminal:
+No VS Code, abra o painel de extensões (`Ctrl+Shift+X`), procure por **Aft Language** e clique em **Instalar**. Pelo terminal:
 
 ```bash
-code --install-extension EstevamSouza.alloy-language
+code --install-extension EstevamSouza.aft-language
 ```
 
-Também dá para baixar o `.vsix` nas [releases](https://github.com/estevam5s/alloy-language/releases) ou na [página da extensão na Encaixe](https://lojaextensoes.sysresearch.com.br/itens/EstevamSouza.alloy-language) e usar **Instalar do VSIX** no menu do painel de extensões.
+Também dá para baixar o `.vsix` nas [releases](https://github.com/estevam5s/aft-language/releases) ou na [página da extensão na Encaixe](https://lojaextensoes.sysresearch.com.br/itens/EstevamSouza.aft-language) e usar **Instalar do VSIX** no menu do painel de extensões.
 
 ## O princípio: ela não reimplementa a linguagem
 
@@ -82,7 +82,7 @@ feita pela **CLI**, e a extensão só desenha o resultado.
 Não é preguiça: é a única forma de o editor, o terminal e o CI nunca
 discordarem. Uma segunda implementação em TypeScript divergiria da
 primeira no dia em que a linguagem ganhasse um nó novo, e você veria um
-erro no editor que o `alloy check` não confirma, ou, pior, o
+erro no editor que o `aft check` não confirma, ou, pior, o
 contrário. **Há um teste que proíbe um lexer ou um parser aparecer
 aqui.**
 
@@ -90,12 +90,12 @@ aqui.**
 
 ### Erro sublinhado, a cada tecla
 
-O servidor de linguagem (`alloy lsp`) analisa a cada mudança, e
+O servidor de linguagem (`aft lsp`) analisa a cada mudança, e
 guarda a última análise boa, então autocompletar e hover continuam
 funcionando **no meio de um erro de sintaxe**, que é justamente quando
 você mais precisa deles.
 
-O código do erro (`AL0601`) vira link para a explicação, e há correção
+O código do erro (`AFT0601`) vira link para a explicação, e há correção
 rápida onde o analisador sabe o que fazer.
 
 ### Hover com exemplo que roda
@@ -112,7 +112,7 @@ assinatura e o que a função faz, lido do próprio código.
 
 `O(n²)` aparece enquanto se escreve, com o motivo no hover, *"dois
 laços aninhados, linhas 4 e 7"*, e a sugestão do que fazer. Configure o
-limiar em `alloy.complexidade.avisarAcimaDe`.
+limiar em `aft.complexidade.avisarAcimaDe`.
 
 ### Quanto cada `adopt` custa
 
@@ -143,10 +143,10 @@ Clique na margem e aperte **F5**. Não é preciso escrever `launch.json`.
 |---|---|
 | **Variáveis** | o escopo onde você parou, do mais próximo ao global, vault e cluster abrem em árvore |
 | **Pilha de chamadas** | quem chamou quem; clicar leva ao lugar certo do arquivo certo |
-| **Console de depuração** | qualquer expressão Alloy, avaliada **no quadro onde você parou** |
+| **Console de depuração** | qualquer expressão Aft, avaliada **no quadro onde você parou** |
 | `F11` · `F10` · `Shift+F11` | entrar · passar por cima · sair da ação |
 
-```alloy
+```aft
 // Pare na linha do 'yield' e escreva no console:
 total * 2 + len(nome)
 [n * n cycle n in itens]
@@ -165,21 +165,21 @@ Três coisas que ele faz e que não são óbvias:
 - **Avaliar usa o quadro escolhido**, e não o global: é justamente para
   as variáveis locais que a diferença importa.
 
-O adaptador é `alloy dap`, um processo que fala **Debug Adapter
+O adaptador é `aft dap`, um processo que fala **Debug Adapter
 Protocol** no stdio, o mesmo protocolo que qualquer editor moderno
 fala. A extensão só diz ao VS Code qual processo iniciar; a máquina de
 depuração mora na linguagem, e por isso serve Neovim, Helix e Emacs
 também.
 
 Para depurar onde não há interface gráfica, por `ssh`, num container ,
-o comando **Depurar no terminal** roda `alloy debug`, que é passo a
+o comando **Depurar no terminal** roda `aft debug`, que é passo a
 passo em texto.
 
 ## Os 83 comandos
 
-Abra a paleta (`Ctrl+Shift+P`) e digite **Alloy**.
+Abra a paleta (`Ctrl+Shift+P`) e digite **Aft**.
 
-**Novidades da 1.2.0** · abra **Alloy: Novidades da 1.2.0** para ver
+**Novidades da 1.2.0** · abra **Aft: Novidades da 1.2.0** para ver
 tudo num menu.
 
 | Comando | Para quê |
@@ -197,9 +197,9 @@ tudo num menu.
 | **Bot de Telegram…** | criar, conversar no terminal sem token, rodar, diagnosticar |
 | **Versões da linguagem…** | ver, atualizar, instalar outra ao lado, fixar no projeto |
 | **Publicar um pacote…** | empacotar, assinar, publicar e retirar uma versão |
-| **Rodar um script do alloy.toml…** · **Empacotar o programa** · **Por que este pacote está instalado?** | o dia a dia do projeto |
+| **Rodar um script do aft.toml…** · **Empacotar o programa** · **Por que este pacote está instalado?** | o dia a dia do projeto |
 
-Alguns pedem o Alloy 1.2.0. Se a versão instalada não tiver o
+Alguns pedem o Aft 1.2.0. Se a versão instalada não tiver o
 comando, a extensão avisa e oferece atualizar.
 
 **Executar**, rodar · rodar e medir · rodar com `--debug` · medir N
@@ -208,7 +208,7 @@ perfilar (tempo por ação) · medir desempenho (bench)
 
 **Aprender**, **abrir a documentação do símbolo sob o cursor**
 (`Shift+F1`) · **as 113 palavras da linguagem** (com o exemplo que roda,
-e o botão de inserir) · **usar o tema de cores do Alloy** ·
+e o botão de inserir) · **usar o tema de cores do Aft** ·
 **idioma das mensagens** (português / inglês)
 
 **Qualidade**, verificar erros · formatar · lint · corrigir o que dá ·
@@ -217,14 +217,14 @@ testes rodaram) · **cobertura mínima** (reprova abaixo de N%) · analisar
 complexidade · tabela de referência do Big-O · *por que isto é assim?*
 
 **Servidor**, **subir o servidor** (Kiln ou Vitrine, descobrindo a
-entrada pelo `alloy.toml` ou pelo arquivo aberto) · **parar** ·
+entrada pelo `aft.toml` ou pelo arquivo aberto) · **parar** ·
 **reiniciar** · **abrir no navegador**. O servidor ganha terminal
 próprio e um indicador na barra de status: o terminal do `run` é
 reaproveitado entre execuções, e um servidor morando nele seria morto
 pela próxima execução sem avisar.
 
 **Converter**, **este arquivo**, **a seleção** ou **uma pasta inteira**
-de Python, JavaScript ou TypeScript para Alloy. O resultado abre ao
+de Python, JavaScript ou TypeScript para Aft. O resultado abre ao
 lado, e a notificação conta quantos `TODO(converter)` ficaram, uma
 tradução com doze buracos anunciada como "pronta" ensina a confiar no
 que não devia. Converter a seleção não grava arquivo nenhum.
@@ -237,7 +237,7 @@ Helm, Terraform, nginx, Prometheus, SBOM, segredos) · *o que falta para
 subir?*
 
 **Projeto**, novo projeto (os modelos vêm da própria CLI) ·
-inventário · gerar documentação · ver o `alloy.toml` · limpar caches
+inventário · gerar documentação · ver o `aft.toml` · limpar caches
 
 **Pacotes**, instalar dependências · acrescentar · procurar no registro
 · instalados · desatualizados · árvore de dependências
@@ -251,7 +251,7 @@ os tokens · ver a árvore sintática · abrir o REPL · abrir a documentação
 
 ## O painel lateral
 
-Um ícone do Alloy na barra de atividades, com duas árvores:
+Um ícone do Aft na barra de atividades, com duas árvores:
 
 **Conexões**, seus bancos, testados pelo `Arcane.Forge`, o mesmo módulo
 que o seu código usa. **A senha vai para o cofre do sistema**, nunca
@@ -262,7 +262,7 @@ Vitrine, Telegram, DevOps, Complexidade, Pacotes, Inspecionar e Projeto.
 
 A árvore é **estática** de propósito: nada nela consulta o disco nem
 roda processo ao abrir. Um painel que trava enquanto o editor carrega é
-pior que um painel ausente. E o que precisa de um `.al` aberto fica
+pior que um painel ausente. E o que precisa de um `.aft` aberto fica
 **apagado** em vez de sumir, um item que desaparece parece defeito, um
 item apagado ensina quando ele serve.
 
@@ -337,26 +337,26 @@ Digite o começo e `Tab`.
 que um snippet ausente: ele ensina sintaxe errada, e quem o usa
 acredita.
 
-## Tarefas e alloy.toml
+## Tarefas e aft.toml
 
-Cada `[scripts]` do `alloy.toml` aparece em **Terminal, Executar tarefa**,
+Cada `[scripts]` do `aft.toml` aparece em **Terminal, Executar tarefa**,
 junto de conferir, testar, formatar e varrer a segurança. No
 `tasks.json`:
 
 ```json
-{ "type": "alloy", "comando": "test", "argumentos": ["--paralelo"] }
+{ "type": "aft", "comando": "test", "argumentos": ["--paralelo"] }
 ```
 
-No próprio `alloy.toml` o editor completa as seções e as chaves, e depois
-de `// al: permitir` ele oferece o nome das regras.
+No próprio `aft.toml` o editor completa as seções e as chaves, e depois
+de `// aft: permitir` ele oferece o nome das regras.
 
 ## Três temas de cor
 
-`Alloy Escuro`, `Alloy Claro` e `Alloy Meia-noite`, na lista de temas do
-VS Code ou pela paleta, em *usar o tema de cores do Alloy*. O azul é a cor
+`Aft Escuro`, `Aft Claro` e `Aft Meia-noite`, na lista de temas do
+VS Code ou pela paleta, em *usar o tema de cores do Aft*. O azul é a cor
 principal, e cada família de palavra reservada tem a cor dela.
 
-![Os três temas: Escuro, Claro e Meia-noite](https://raw.githubusercontent.com/estevam5s/alloy-language/main/docs/temas.png)
+![Os três temas: Escuro, Claro e Meia-noite](https://raw.githubusercontent.com/estevam5s/aft-language/main/docs/temas.png)
 
 Eles pintam a janela inteira (abas, busca, terminal, Git, depurador e
 testes) e também servem para as outras linguagens.
@@ -387,7 +387,7 @@ Agora ela responde cinco perguntas que se fazem o tempo todo:
 
 | item | pergunta |
 |---|---|
-| `Alloy 1.0.0` | qual interpretador está sendo usado? |
+| `Aft 1.0.0` | qual interpretador está sendo usado? |
 | `▷` | rodar este arquivo |
 | `sem erros` / `⊗ 2 5` | este arquivo está limpo? |
 | `O(n²)` | a ação onde o cursor está custa quanto? |
@@ -413,7 +413,7 @@ terminal, quase sempre uma instalação velha no PATH.
 
 ## Os testes no painel do editor
 
-O `alloy test` já existia e já era bom. O que faltava era ele
+O `aft test` já existia e já era bom. O que faltava era ele
 aparecer **onde se olha**: o painel de testes, com o triângulo ao lado
 de cada `trial` e o erro na linha que falhou.
 
@@ -424,7 +424,7 @@ qual não serve para nada.
 precisa rodar a suíte para saber o que existe não serve: rodar é o que
 se quer decidir *depois* de ver a lista.
 
-**Um processo por arquivo.** O corredor do Alloy já roda o arquivo
+**Um processo por arquivo.** O corredor do Aft já roda o arquivo
 inteiro, e subir um processo por teste custaria mais que os testes.
 
 Um arquivo sem nenhum `trial` não vira item, um painel com trinta
@@ -434,45 +434,34 @@ arquivos vazios esconde os que importam.
 
 | opção | padrão | |
 |---|---|---|
-| `alloy.caminho` | `""` | onde está o executável, se não estiver no PATH |
-| `alloy.idioma` | `automatico` | idioma das mensagens (`pt` ou `en`), vale para o sublinhado E para o terminal |
-| `alloy.reconhecerMicrosoft` | `true` | Entrega os `.al` do Business Central à extensão da Microsoft |
-| `alloy.verificar` | `true` | sublinhar erros |
-| `alloy.seguranca.aoSalvar` | `true` | procurar segredo e risco a cada vez que o arquivo é salvo |
-| `alloy.servidor.ativo` | `true` | o servidor de linguagem |
-| `alloy.servidor.log` | `""` | `verbose` para depurar o próprio LSP |
-| `alloy.complexidade.mostrar` | `true` | Big-O acima das ações |
-| `alloy.servidor.porta` | `8000` | a porta em que o servidor sobe |
-| `alloy.servidor.host` | `127.0.0.1` | onde ele escuta, dentro de um container use `0.0.0.0`, senão o log diz "no ar" e o navegador não recebe nada |
-| `alloy.servidor.abrirNavegador` | `true` | abrir o navegador depois de subir |
-| `alloy.complexidade.avisarAcimaDe` | `O(n log n)` | a partir de onde marcar |
-| `alloy.custoDeImport` | `true` | tamanho ao lado do `adopt` |
-| `alloy.formatarAoSalvar` | `false` | `alloy fmt` ao salvar |
-| `alloy.barra.principal` | `true` | o item que abre o menu com tudo |
-| `alloy.barra.diagnosticos` | `true` | quantos erros e avisos há no arquivo |
-| `alloy.barra.complexidade` | `true` | o custo da ação onde o cursor está |
-| `alloy.barra.rodar` | `true` | o botão de rodar |
-| `alloy.barra.testes` | `true` | o resultado da última execução |
+| `aft.caminho` | `""` | onde está o executável, se não estiver no PATH |
+| `aft.idioma` | `automatico` | idioma das mensagens (`pt` ou `en`), vale para o sublinhado E para o terminal |
+| `aft.verificar` | `true` | sublinhar erros |
+| `aft.seguranca.aoSalvar` | `true` | procurar segredo e risco a cada vez que o arquivo é salvo |
+| `aft.servidor.ativo` | `true` | o servidor de linguagem |
+| `aft.servidor.log` | `""` | `verbose` para depurar o próprio LSP |
+| `aft.complexidade.mostrar` | `true` | Big-O acima das ações |
+| `aft.servidor.porta` | `8000` | a porta em que o servidor sobe |
+| `aft.servidor.host` | `127.0.0.1` | onde ele escuta, dentro de um container use `0.0.0.0`, senão o log diz "no ar" e o navegador não recebe nada |
+| `aft.servidor.abrirNavegador` | `true` | abrir o navegador depois de subir |
+| `aft.complexidade.avisarAcimaDe` | `O(n log n)` | a partir de onde marcar |
+| `aft.custoDeImport` | `true` | tamanho ao lado do `adopt` |
+| `aft.formatarAoSalvar` | `false` | `aft fmt` ao salvar |
+| `aft.barra.principal` | `true` | o item que abre o menu com tudo |
+| `aft.barra.diagnosticos` | `true` | quantos erros e avisos há no arquivo |
+| `aft.barra.complexidade` | `true` | o custo da ação onde o cursor está |
+| `aft.barra.rodar` | `true` | o botão de rodar |
+| `aft.barra.testes` | `true` | o resultado da última execução |
 
 Uma barra cheia é uma barra que ninguém lê, desligue o que não usar.
 
 ## Se algo não funcionar
 
-**O arquivo `.al` é da Microsoft ou do Alloy?** A AL, do Business Central
-(`ms-dynamics-smb.al`), usa a mesma extensão. Com as duas instaladas, cada
-arquivo abre na linguagem em que foi escrito: decide o conteúdo e, num
-arquivo vazio, o projeto (`alloy.toml` ou `app.json`). Para fixar uma
-resposta só, escreva no `settings.json`:
-
-```json
-{ "files.associations": { "*.al": "alloy" } }
-```
-
 **"O projeto não foi criado"**, a mensagem agora traz o motivo real, e
 o botão *Ver a saída completa* abre o que a CLI imprimiu.
 
-**Sem autocompletar**, o painel de saída (canal `Alloy`) diz se o
-servidor subiu. `Alloy: Reiniciar o servidor de linguagem` costuma
+**Sem autocompletar**, o painel de saída (canal `Aft`) diz se o
+servidor subiu. `Aft: Reiniciar o servidor de linguagem` costuma
 resolver.
 
 **Sem Big-O**, ele só aparece em ações; um arquivo só de código de topo
@@ -480,7 +469,7 @@ não tem o que medir.
 
 ## O que ela não faz
 
-- **Não formata enquanto você digita.** `alloy.formatarAoSalvar`
+- **Não formata enquanto você digita.** `aft.formatarAoSalvar`
   liga a formatação ao salvar, e ela é desligada por padrão: formatador
   que reorganiza no meio da frase atrapalha mais que ajuda.
 - **Não renomeia através de arquivos.** O `rename` do servidor vale
@@ -507,7 +496,7 @@ flowchart LR
 ## Estrutura do repositório
 
 ```text
-alloy-language/
+aft-language/
 ├── .github/               integração e publicação (1 arquivo)
 ├── guia/                  passo a passo da tela de boas-vindas (5 arquivos)
 ├── scripts/               conferência antes de publicar (1 arquivo)
@@ -524,7 +513,7 @@ alloy-language/
 
 **Funciona no Cursor, Windsurf ou VSCodium?**
 
-Esses editores usam outra loja. Baixe o `.vsix` nas [releases](https://github.com/estevam5s/alloy-language/releases) e use **Instalar do VSIX**. Não é testada neles.
+Esses editores usam outra loja. Baixe o `.vsix` nas [releases](https://github.com/estevam5s/aft-language/releases) e use **Instalar do VSIX**. Não é testada neles.
 
 **Como atualizo?**
 
@@ -532,19 +521,19 @@ O VS Code atualiza sozinho. Para forçar, abra a extensão no painel e clique em
 
 **Como removo?**
 
-`code --uninstall-extension EstevamSouza.alloy-language`
+`code --uninstall-extension EstevamSouza.aft-language`
 
 ## Desenvolvimento
 
 ```bash
-git clone https://github.com/estevam5s/alloy-language.git
-cd alloy-language
+git clone https://github.com/estevam5s/aft-language.git
+cd aft-language
 npm install
 node scripts/verificar.mjs   # confere arquivos, JSON, comandos e chaves esquecidas
 npm run empacotar             # gera o .vsix
 ```
 
-Para testar no editor, abra a pasta no VS Code e aperte `F5`, ou instale o `.vsix` gerado com `code --install-extension alloy-language-1.2.0.vsix`.
+Para testar no editor, abra a pasta no VS Code e aperte `F5`, ou instale o `.vsix` gerado com `code --install-extension aft-language-1.2.0.vsix`.
 
 ## Publicação e CI
 
@@ -573,7 +562,7 @@ O fluxo envia o `.vsix` e o código para a [Encaixe](https://lojaextensoes.sysre
 
 ## Problemas e sugestões
 
-Abra uma [issue](https://github.com/estevam5s/alloy-language/issues) com a versão do VS Code, o que você fez e o que esperava ver. O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md).
+Abra uma [issue](https://github.com/estevam5s/aft-language/issues) com a versão do VS Code, o que você fez e o que esperava ver. O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md).
 
 ## Licença
 

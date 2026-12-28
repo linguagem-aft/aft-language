@@ -3,12 +3,12 @@
  *
  * Ele é quem dá ao editor o autocompletar sensível a contexto, o erro
  * sublinhado enquanto se digita, ir-para-definição, renomear com
- * segurança e o esquema do arquivo. Do lado de lá é `alloy lsp`,
- * que serve do mesmo analisador estático que o `alloy check` usa.
+ * segurança e o esquema do arquivo. Do lado de lá é `aft lsp`,
+ * que serve do mesmo analisador estático que o `aft check` usa.
  *
  * ─── Por que isto substitui o diagnóstico antigo ───────────
  *
- * A extensão já sublinhava erros chamando `alloy check` ao salvar.
+ * A extensão já sublinhava erros chamando `aft check` ao salvar.
  * Isso funcionava, mas só ao salvar, e uma vez por arquivo. O servidor
  * analisa a cada tecla, guarda o resultado e responde cinco perguntas
  * diferentes sobre a mesma análise. Manter os dois faria o mesmo erro
@@ -23,7 +23,7 @@
 
 import * as vscode from 'vscode';
 
-import { executavel } from './alloy';
+import { executavel } from './aft';
 
 /**
  * O cliente é carregado sob demanda, e a falta dele não é fatal.
@@ -52,7 +52,7 @@ export async function iniciarServidor(
   contexto: vscode.ExtensionContext,
   saida: vscode.OutputChannel,
 ): Promise<boolean> {
-  const config = vscode.workspace.getConfiguration('alloy');
+  const config = vscode.workspace.getConfiguration('aft');
   if (!config.get<boolean>('servidor.ativo', true)) {
     saida.appendLine('servidor de linguagem desligado por configuração');
     return false;
@@ -70,16 +70,16 @@ export async function iniciarServidor(
   const binario = await executavel();
   if (!binario) {
     const escolha = await vscode.window.showWarningMessage(
-      'Alloy: não encontrei o executável — sem autocompletar nem erros ao digitar.',
+      'Aft: não encontrei o executável — sem autocompletar nem erros ao digitar.',
       'Configurar caminho',
       'Como instalar',
     );
     if (escolha === 'Configurar caminho') {
       vscode.commands.executeCommand(
-        'workbench.action.openSettings', 'alloy.caminho');
+        'workbench.action.openSettings', 'aft.caminho');
     } else if (escolha === 'Como instalar') {
       vscode.env.openExternal(
-        vscode.Uri.parse('https://alloy-lang.com.br/instalar'));
+        vscode.Uri.parse('https://aft.estevamsouza.com.br/instalar'));
     }
     return false;
   }
@@ -96,18 +96,18 @@ export async function iniciarServidor(
   };
 
   const opcoes = {
-    documentSelector: [{ scheme: 'file', language: 'alloy' }],
+    documentSelector: [{ scheme: 'file', language: 'aft' }],
     outputChannel: saida,
     // Um erro do servidor não deve roubar o foco do editor: ele aparece
     // no canal de saída, e quem quiser olha.
     revealOutputChannelOn: 4,
     synchronize: {
-      fileEvents: vscode.workspace.createFileSystemWatcher('**/alloy.toml'),
+      fileEvents: vscode.workspace.createFileSystemWatcher('**/aft.toml'),
     },
   };
 
   cliente = new lib.LanguageClient(
-    'alloy', 'Alloy', servidor, opcoes);
+    'aft', 'Aft', servidor, opcoes);
 
   try {
     await cliente.start();
@@ -135,8 +135,8 @@ export async function reiniciarServidor(
   }
   const subiu = await iniciarServidor(contexto, saida);
   vscode.window.showInformationMessage(
-    subiu ? 'Alloy: servidor reiniciado.'
-          : 'Alloy: o servidor não subiu — veja o canal de saída.');
+    subiu ? 'Aft: servidor reiniciado.'
+          : 'Aft: o servidor não subiu — veja o canal de saída.');
 }
 
 export async function pararServidor(): Promise<void> {

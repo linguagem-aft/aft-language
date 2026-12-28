@@ -1,12 +1,12 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
 
-import { exigirExecutavel, projetoDe, raizDe, rodar } from './alloy';
+import { exigirExecutavel, projetoDe, raizDe, rodar } from './aft';
 
 /**
  * Os testes no painel do VS Code.
  *
- * O `alloy test` já existia e já era bom. O que faltava era ele
+ * O `aft test` já existia e já era bom. O que faltava era ele
  * aparecer **onde se olha**: o painel de testes do editor, com o
  * triângulo ao lado de cada `trial` e o erro na linha que falhou.
  *
@@ -33,7 +33,7 @@ export function registrar(
   aoTerminar?: (passaram: number, total: number) => void,
 ) {
   const painel = vscode.tests.createTestController(
-    'alloy', 'Alloy');
+    'aft', 'Aft');
   contexto.subscriptions.push(painel);
 
   painel.resolveHandler = async (item) => {
@@ -48,7 +48,7 @@ export function registrar(
 
   contexto.subscriptions.push(
     vscode.workspace.onDidSaveTextDocument((d) => {
-      if (d.languageId === 'alloy' && ehArquivoDeTeste(d.uri.fsPath)) {
+      if (d.languageId === 'aft' && ehArquivoDeTeste(d.uri.fsPath)) {
         lerArquivo(painel, d.uri);
       }
     }),
@@ -64,20 +64,20 @@ export function registrar(
 /**
  * O que é arquivo de teste.
  *
- * A mesma regra do corredor: `*_test.al` ou dentro de `tests/`. Duas
+ * A mesma regra do corredor: `*_test.aft` ou dentro de `tests/`. Duas
  * definições divergiriam, e o painel mostraria uma lista diferente da
- * que `alloy test` roda — que é pior que não ter painel.
+ * que `aft test` roda — que é pior que não ter painel.
  */
 export function ehArquivoDeTeste(caminho: string) {
   const nome = path.basename(caminho);
-  if (!nome.endsWith('.al')) return false;
-  if (nome.endsWith('_test.al') || nome.endsWith('_teste.al')) return true;
+  if (!nome.endsWith('.aft')) return false;
+  if (nome.endsWith('_test.aft') || nome.endsWith('_teste.aft')) return true;
   return caminho.split(path.sep).includes('tests');
 }
 
 async function descobrirTudo(painel: vscode.TestController) {
   const achados = await vscode.workspace.findFiles(
-    '**/*.al', '{**/node_modules/**,**/alloy_modules/**,**/.venv/**}');
+    '**/*.aft', '{**/node_modules/**,**/aft_modules/**,**/.venv/**}');
   for (const uri of achados) {
     if (ehArquivoDeTeste(uri.fsPath)) await lerArquivo(painel, uri);
   }
@@ -131,8 +131,8 @@ async function executar(
   cancelar: vscode.CancellationToken,
   aoTerminar?: (passaram: number, total: number) => void,
 ) {
-  const executavelAl = await exigirExecutavel();
-  if (!executavelAl) return;
+  const executavelAft = await exigirExecutavel();
+  if (!executavelAft) return;
 
   const corrida = painel.createTestRun(pedido);
   const alvos: vscode.TestItem[] = [];
@@ -143,7 +143,7 @@ async function executar(
   }
   for (const item of alvos) corrida.enqueued(item);
 
-  // Um processo por ARQUIVO, e não por trial: o corredor do Alloy
+  // Um processo por ARQUIVO, e não por trial: o corredor do Aft
   // já roda o arquivo inteiro, e subir um processo por teste custaria
   // mais que os testes.
   const porArquivo = new Map<string, vscode.TestItem[]>();
@@ -166,7 +166,7 @@ async function executar(
     let saida = '';
     let codigo = 0;
     try {
-      const r = await rodar(executavelAl, ['test', arquivo, '-v'], 120000, raiz);
+      const r = await rodar(executavelAft, ['test', arquivo, '-v'], 120000, raiz);
       saida = (r.saida || '') + (r.erro || '');
       codigo = r.codigo;
     } catch (erro) {

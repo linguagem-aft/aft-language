@@ -64,7 +64,7 @@ jobs:
         run: |
           python -m pip install -q --upgrade pip
           pip install -q -e ".[dev]" pytest-xdist
-          python -m alloy --version
+          python -m aft --version
       - name: A suíte
         working-directory: fontes
         run: |
@@ -87,7 +87,7 @@ jobs:
         working-directory: fontes
         run: |
           for i in $(seq 1 12); do
-            python -m alloy check exercicios/ > ../check.txt 2>&1 || { c=$?; tail -20 ../check.txt; echo "::error::volta $i saiu com $c"; exit 1; }
+            python -m aft check exercicios/ > ../check.txt 2>&1 || { c=$?; tail -20 ../check.txt; echo "::error::volta $i saiu com $c"; exit 1; }
           done
       - uses: actions/upload-artifact@v7
         if: always()
@@ -163,64 +163,64 @@ jobs:
         run: |
           where iscc || choco install innosetup -y --no-progress
           set "PATH=%PATH%;C:\Program Files (x86)\Inno Setup 6"
-          iscc /Q packaging\windows\alloy.iss
+          iscc /Q packaging\windows\aft.iss
       - name: Instalar, rodar e desinstalar
         working-directory: fontes
         shell: pwsh
         run: |
           $exe = (Get-ChildItem dist/pacotes/*.exe)[0].FullName
-          $pasta = "$env:RUNNER_TEMP\alloy-instalado"
+          $pasta = "$env:RUNNER_TEMP\aft-instalado"
           $p = Start-Process $exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$pasta" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "o instalador saiu com $($p.ExitCode)" }
-          Set-Content prova.al 'out "olá, " + str(6 * 7)' -Encoding utf8
-          $saida = & "$pasta\alloy.exe" run prova.al
+          Set-Content prova.aft 'out "olá, " + str(6 * 7)' -Encoding utf8
+          $saida = & "$pasta\aft.exe" run prova.aft
           Write-Host $saida
           if ("$saida" -notmatch '42') { throw 'o programa instalado não rodou' }
-          & "$pasta\alloy.exe" --version
+          & "$pasta\aft.exe" --version
           Start-Process "$pasta\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
-          if (Test-Path "$pasta\alloy.exe") { throw 'a desinstalação deixou o programa' }
-      # O 'alloy.exe' troca a si mesmo enquanto roda: só se prova rodando.
-      - name: alloy atualizar, por cada caminho
+          if (Test-Path "$pasta\aft.exe") { throw 'a desinstalação deixou o programa' }
+      # O 'aft.exe' troca a si mesmo enquanto roda: só se prova rodando.
+      - name: aft atualizar, por cada caminho
         working-directory: fontes
         shell: pwsh
         run: |
           $T = $env:RUNNER_TEMP
-          function Versao($exe) { (& $exe --version | Select-Object -First 1) -replace 'Alloy v', '' }
+          function Versao($exe) { (& $exe --version | Select-Object -First 1) -replace 'Aft v', '' }
           # 1. pip
-          python -m venv "$T\venv"; & "$T\venv\Scripts\python.exe" -m pip install -q . ; $alloy = "$T\venv\Scripts\alloy.exe"
-          & $alloy atualizar 1.7.0 --voltar
+          python -m venv "$T\venv"; & "$T\venv\Scripts\python.exe" -m pip install -q . ; $aft = "$T\venv\Scripts\aft.exe"
+          & $aft atualizar 1.7.0 --voltar
           if ($LASTEXITCODE -ne 0) { throw 'pip: falhou' }
-          foreach ($i in 1..60) { if ("$(Get-Content "$HOME\.alloy\atualizar.log" -ErrorAction SilentlyContinue)" -match 'instalado|falhou') { break }; Start-Sleep 2 }
-          Get-Content "$HOME\.alloy\atualizar.log"
-          if ((Versao $alloy) -ne '1.7.0') { throw 'pip: não trocou' }
+          foreach ($i in 1..60) { if ("$(Get-Content "$HOME\.aft\atualizar.log" -ErrorAction SilentlyContinue)" -match 'instalado|falhou') { break }; Start-Sleep 2 }
+          Get-Content "$HOME\.aft\atualizar.log"
+          if ((Versao $aft) -ne '1.7.0') { throw 'pip: não trocou' }
           # o "site": os mesmos arquivos, com o nome de uma versão futura
           $b = New-Item -ItemType Directory "$T\site\baixar"
-          Copy-Item (Get-ChildItem dist/bin/*.zip)[0] "$b\alloy-windows-x64.zip"
-          Copy-Item (Get-ChildItem dist/pacotes/*.exe)[0] "$b\Alloy-9.9.9-windows-x64-setup.exe"
-          Set-Content "$b\alloy_9.9.9_all.deb" 'x'
+          Copy-Item (Get-ChildItem dist/bin/*.zip)[0] "$b\aft-windows-x64.zip"
+          Copy-Item (Get-ChildItem dist/pacotes/*.exe)[0] "$b\Aft-9.9.9-windows-x64-setup.exe"
+          Set-Content "$b\aft_9.9.9_all.deb" 'x'
           Get-ChildItem $b | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content "$T\somas.txt"
           Move-Item "$T\somas.txt" "$b\SHA256SUMS.txt"
-          $env:ALLOY_SITE = ([Uri]"$T\site").AbsoluteUri
+          $env:AFT_SITE = ([Uri]"$T\site").AbsoluteUri
           # 2. o executável de uma pasta
-          Expand-Archive "$b\alloy-windows-x64.zip" "$T\solto"
-          $alloy = "$T\solto\alloy\alloy.exe"; $antes = (Get-Item $alloy).CreationTimeUtc
-          & $alloy atualizar
+          Expand-Archive "$b\aft-windows-x64.zip" "$T\solto"
+          $aft = "$T\solto\aft\aft.exe"; $antes = (Get-Item $aft).CreationTimeUtc
+          & $aft atualizar
           if ($LASTEXITCODE -ne 0) { throw 'executável: falhou' }
-          if ((Get-Item $alloy).CreationTimeUtc -eq $antes) { throw 'executável: não trocou' }
-          if ("$(& $alloy run prova.al)" -notmatch '42') { throw 'executável: o novo não roda' }
+          if ((Get-Item $aft).CreationTimeUtc -eq $antes) { throw 'executável: não trocou' }
+          if ("$(& $aft run prova.aft)" -notmatch '42') { throw 'executável: o novo não roda' }
           # 3. o que o instalador gráfico instalou
-          $pasta = "$T\alloy-grafico"
+          $pasta = "$T\aft-grafico"
           Start-Process (Get-ChildItem dist/pacotes/*.exe)[0] -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$pasta" -Wait
           Remove-Item "$pasta\README.md"
-          & "$pasta\alloy.exe" atualizar
+          & "$pasta\aft.exe" atualizar
           if ($LASTEXITCODE -ne 0) { throw 'instalador: falhou' }
           foreach ($i in 1..60) { if (Test-Path "$pasta\README.md") { break }; Start-Sleep 2 }
           if (-not (Test-Path "$pasta\README.md")) { throw 'instalador: não reinstalou' }
-          while (Get-Process 'Alloy-9*' -ErrorAction SilentlyContinue) { Start-Sleep 1 }
-          if ("$(& "$pasta\alloy.exe" run prova.al)" -notmatch '42') { throw 'instalador: o novo não roda' }
+          while (Get-Process 'Aft-9*' -ErrorAction SilentlyContinue) { Start-Sleep 1 }
+          if ("$(& "$pasta\aft.exe" run prova.aft)" -notmatch '42') { throw 'instalador: o novo não roda' }
       - uses: actions/upload-artifact@v7
         with:
-          name: alloy-windows-x64
+          name: aft-windows-x64
           path: |
             fontes/dist/bin/*.zip
             fontes/dist/pacotes/*.exe
@@ -261,7 +261,7 @@ jobs:
         working-directory: fontes
         run: |
           # um arquivo sem símbolo dinâmico faz o objdump sair com 1
-          maior=$(set +o pipefail; find dist/bin/alloy -type f \( -name 'alloy*' -o -name '*.so*' \) -exec objdump -T {} + 2>/dev/null |
+          maior=$(set +o pipefail; find dist/bin/aft -type f \( -name 'aft*' -o -name '*.so*' \) -exec objdump -T {} + 2>/dev/null |
             grep -oE 'GLIBC_[0-9]+\.[0-9]+' | sort -uV | tail -1)
           echo "exige no máximo $maior"
           [ "$(printf '%s\nGLIBC_2.31\n' "$maior" | sort -V | tail -1)" = GLIBC_2.31 ]
@@ -271,17 +271,17 @@ jobs:
       - name: Abre onde não há Python, e se atualiza
         working-directory: fontes
         run: |
-          mkdir -p /tmp/site/baixar && cp dist/bin/alloy-linux-x64.tar.gz /tmp/site/baixar/
-          (cd /tmp/site/baixar; sha256sum *.gz > SHA256SUMS.txt; printf '%064d  alloy_9.9.9_all.deb\n' 0 >> SHA256SUMS.txt)
-          echo 'out 6 * 7' > /tmp/p.al
+          mkdir -p /tmp/site/baixar && cp dist/bin/aft-linux-x64.tar.gz /tmp/site/baixar/
+          (cd /tmp/site/baixar; sha256sum *.gz > SHA256SUMS.txt; printf '%064d  aft_9.9.9_all.deb\n' 0 >> SHA256SUMS.txt)
+          echo 'out 6 * 7' > /tmp/p.aft
           for i in debian:12-slim ubuntu:24.04 fedora:43; do
-            docker run --rm -v /tmp:/t:ro -e ALLOY_SITE=file:///t/site "$i" bash -ec '
+            docker run --rm -v /tmp:/t:ro -e AFT_SITE=file:///t/site "$i" bash -ec '
               (command -v tar && command -v gzip) >/dev/null || dnf -qy install tar gzip
-              mkdir /opt/x; tar -xzf /t/site/baixar/alloy-linux-x64.tar.gz -C /opt/x; a=/opt/x/alloy/alloy
-              $a atualizar; [ "$($a run /t/p.al)" = 42 ]; $a --version'
+              mkdir /opt/x; tar -xzf /t/site/baixar/aft-linux-x64.tar.gz -C /opt/x; a=/opt/x/aft/aft
+              $a atualizar; [ "$($a run /t/p.aft)" = 42 ]; $a --version'
           done
       - uses: actions/upload-artifact@v7
         with:
-          name: alloy-linux-x64
+          name: aft-linux-x64
           path: fontes/dist/bin/*.tar.gz
           if-no-files-found: error

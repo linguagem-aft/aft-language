@@ -3,9 +3,9 @@
 set -euo pipefail
 destino="$1"; mkdir -p "$destino" _baixado
 if [ "${CANDIDATA:-false}" = true ]; then
-  gh release download candidata --repo "$GITHUB_REPOSITORY" --pattern "alloy_language-$VERSAO.tar.gz" --dir _baixado
+  gh release download candidata --repo "$GITHUB_REPOSITORY" --pattern "aft_language-$VERSAO.tar.gz" --dir _baixado
 else
-  python -m pip download -q --no-deps --no-binary :all: --dest _baixado "alloy-language${VERSAO:+==$VERSAO}"
+  python -m pip download -q --no-deps --no-binary :all: --dest _baixado "aft-language${VERSAO:+==$VERSAO}"
 fi
-tar -xzf _baixado/alloy_language-*.tar.gz -C "$destino" --strip-components=1
+tar -xzf _baixado/aft_language-*.tar.gz -C "$destino" --strip-components=1
 echo "fontes: $(ls _baixado)"

@@ -1340,7 +1340,7 @@
       "adopt @/${1:lib/util} as ${2:U}",
       "$0"
     ],
-    "description": "Importa a partir da raiz do projeto (a pasta do alloy.toml)"
+    "description": "Importa a partir da raiz do projeto (a pasta do aft.toml)"
   },
   "adopt tudo": {
     "prefix": "adoptall",
@@ -1449,7 +1449,7 @@
   "Silencia uma regra nesta linha": {
     "prefix": "permitir",
     "body": [
-      "// al: permitir ${1|segredo-no-codigo,sql-concatenado,division-by-zero,camada-proibida,recurso-vazado|}"
+      "// aft: permitir ${1|segredo-no-codigo,sql-concatenado,division-by-zero,camada-proibida,recurso-vazado|}"
     ],
     "description": "Silencia uma regra nesta linha"
   },

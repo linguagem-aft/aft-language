@@ -6,11 +6,11 @@
     }
   },
   "fileExtensions": {
-    "al": "_al"
+    "aft": "_al"
   },
   "fileNames": {
-    "alloy.toml": "_al",
-    "alloy.lock": "_al"
+    "aft.toml": "_al",
+    "aft.lock": "_al"
   },
   "hidesExplorerArrows": false
 }

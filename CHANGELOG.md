@@ -1,5 +1,14 @@
 # Mudanças
 
+## 2.0.0 (28/12/2026)
+
+A linguagem mudou de nome: esta é a antiga **Alloy Language**, agora
+**Aft Language**. Os arquivos passam de `.al` para `.aft`, e as opções de
+`alloy.` para `aft.`. Se você tem a antiga, desinstale-a.
+
+- A opção `reconhecerMicrosoft` saiu: o `.aft` não é usado por outra linguagem.
+
+
 ## 1.9.0 (27/12/2026)
 
 - Os links da ajuda e da documentação vão para o endereço novo, alloy-lang.com.br.

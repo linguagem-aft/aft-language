@@ -1,8 +1,8 @@
 {
-  "name": "alloy-language",
-  "displayName": "Alloy Language",
-  "description": "Suporte completo à linguagem Alloy (.al): cores, autocompletar, 177 snippets, erros e riscos sublinhados, depurador, testes, tarefas, Big-O acima de cada ação e 83 comandos.",
-  "version": "1.9.0",
+  "name": "aft-language",
+  "displayName": "Aft Language",
+  "description": "Suporte completo à linguagem Aft (.aft): cores, autocompletar, 177 snippets, erros e riscos sublinhados, depurador, testes, tarefas, Big-O acima de cada ação e 83 comandos.",
+  "version": "2.0.0",
   "publisher": "EstevamSouza",
   "license": "MIT",
   "engines": {
@@ -17,8 +17,7 @@
     "Other"
   ],
   "keywords": [
-    "alloy",
-    "al",
+    "aft",
     "kiln",
     "crucible",
     "forge",
@@ -31,20 +30,19 @@
   "icon": "icone.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/estevam5s/alloy-language.git"
+    "url": "https://github.com/estevam5s/aft-language.git"
   },
-  "homepage": "https://github.com/estevam5s/alloy-language#readme",
+  "homepage": "https://github.com/estevam5s/aft-language#readme",
   "contributes": {
     "languages": [
       {
-        "id": "alloy",
+        "id": "aft",
         "aliases": [
-          "Alloy",
-          "alloy",
-          "al"
+          "Aft",
+          "aft"
         ],
         "extensions": [
-          ".al"
+          ".aft"
         ],
         "configuration": "./language-configuration.json",
         "icon": {
@@ -55,22 +53,22 @@
     ],
     "grammars": [
       {
-        "language": "alloy",
-        "scopeName": "source.alloy",
-        "path": "./syntaxes/alloy.tmLanguage.json"
+        "language": "aft",
+        "scopeName": "source.aft",
+        "path": "./syntaxes/aft.tmLanguage.json"
       }
     ],
     "snippets": [
       {
-        "language": "alloy",
-        "path": "./snippets/alloy.json"
+        "language": "aft",
+        "path": "./snippets/aft.json"
       }
     ],
     "configurationDefaults": {
       "files.associations": {
-        "*.al": "alloy"
+        "*.aft": "aft"
       },
-      "[alloy]": {
+      "[aft]": {
         "editor.insertSpaces": true,
         "editor.tabSize": 4,
         "editor.detectIndentation": false,
@@ -79,650 +77,650 @@
     },
     "iconThemes": [
       {
-        "id": "alloy",
-        "label": "Alloy",
+        "id": "aft",
+        "label": "Aft",
         "path": "./icones-arquivo.json"
       }
     ],
     "commands": [
       {
-        "command": "alloy.menu",
-        "title": "Alloy: o que a extensão faz",
+        "command": "aft.menu",
+        "title": "Aft: o que a extensão faz",
         "icon": "$(flame)"
       },
       {
-        "command": "alloy.rodar",
+        "command": "aft.rodar",
         "title": "Rodar arquivo",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(play)"
       },
       {
-        "command": "alloy.rodarComTempo",
+        "command": "aft.rodarComTempo",
         "title": "Rodar e medir o tempo",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(watch)"
       },
       {
-        "command": "alloy.rodarDepurando",
+        "command": "aft.rodarDepurando",
         "title": "Rodar com --debug (tokens, AST, traceback)",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(bug)"
       },
       {
-        "command": "alloy.medirRepetido",
+        "command": "aft.medirRepetido",
         "title": "Medir várias execuções (média, mediana, p95)",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.verificar",
+        "command": "aft.verificar",
         "title": "Verificar erros neste arquivo",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(checklist)"
       },
       {
-        "command": "alloy.formatar",
+        "command": "aft.formatar",
         "title": "Formatar",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.testar",
+        "command": "aft.testar",
         "title": "Rodar os testes deste arquivo",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(beaker)"
       },
       {
-        "command": "alloy.complexidade",
+        "command": "aft.complexidade",
         "title": "Analisar complexidade (Big-O)",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(graph)"
       },
       {
-        "command": "alloy.escalaBigO",
+        "command": "aft.escalaBigO",
         "title": "Big-O: a tabela de referência",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.custo",
+        "command": "aft.custo",
         "title": "Recalcular o custo dos imports",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.novoProjeto",
+        "command": "aft.novoProjeto",
         "title": "Novo projeto…",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(new-folder)"
       },
       {
-        "command": "alloy.repl",
+        "command": "aft.repl",
         "title": "Abrir o REPL",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(terminal)"
       },
       {
-        "command": "alloy.explicarErro",
-        "title": "Explicar um código de erro (AL0601)",
-        "category": "Alloy"
+        "command": "aft.explicarErro",
+        "title": "Explicar um código de erro (AFT0601)",
+        "category": "Aft"
       },
       {
-        "command": "alloy.documentacao",
+        "command": "aft.documentacao",
         "title": "Abrir a documentação",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(book)"
       },
       {
-        "command": "alloy.conexoes.adicionar",
+        "command": "aft.conexoes.adicionar",
         "title": "Nova conexão",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(add)"
       },
       {
-        "command": "alloy.conexoes.atualizar",
+        "command": "aft.conexoes.atualizar",
         "title": "Atualizar",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(refresh)"
       },
       {
-        "command": "alloy.conexoes.remover",
+        "command": "aft.conexoes.remover",
         "title": "Remover",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(trash)"
       },
       {
-        "command": "alloy.conexoes.testar",
+        "command": "aft.conexoes.testar",
         "title": "Testar conexão",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(plug)"
       },
       {
-        "command": "alloy.conexoes.inserir",
+        "command": "aft.conexoes.inserir",
         "title": "Inserir o código no editor",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(insert)"
       },
       {
-        "command": "alloy.reiniciarServidor",
+        "command": "aft.reiniciarServidor",
         "title": "Reiniciar o servidor de linguagem",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.verTokens",
+        "command": "aft.verTokens",
         "title": "Ver os tokens deste arquivo",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(symbol-key)"
       },
       {
-        "command": "alloy.verAst",
+        "command": "aft.verAst",
         "title": "Ver a árvore sintática",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(list-tree)"
       },
       {
-        "command": "alloy.verEstatisticas",
+        "command": "aft.verEstatisticas",
         "title": "Inventário do projeto",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(graph-scatter)"
       },
       {
-        "command": "alloy.perfilar",
+        "command": "aft.perfilar",
         "title": "Perfilar: tempo por ação",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(dashboard)"
       },
       {
-        "command": "alloy.porQue",
+        "command": "aft.porQue",
         "title": "Por que isto é assim?",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(lightbulb)"
       },
       {
-        "command": "alloy.lint",
+        "command": "aft.lint",
         "title": "Lint deste arquivo",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(checklist)"
       },
       {
-        "command": "alloy.corrigir",
+        "command": "aft.corrigir",
         "title": "Corrigir o que dá para corrigir",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(wand)"
       },
       {
-        "command": "alloy.gerarDoc",
+        "command": "aft.gerarDoc",
         "title": "Gerar a documentação",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(book)"
       },
       {
-        "command": "alloy.crucible",
+        "command": "aft.crucible",
         "title": "Rodar o Crucible",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(beaker)"
       },
       {
-        "command": "alloy.depurarNoEditor",
+        "command": "aft.depurarNoEditor",
         "title": "Depurar (breakpoints, pilha e variáveis)",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(debug-alt)"
       },
       {
-        "command": "alloy.depurar",
+        "command": "aft.depurar",
         "title": "Depurar no terminal (passo a passo por ssh)",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(debug-alt)"
       },
       {
-        "command": "alloy.avaliar",
+        "command": "aft.avaliar",
         "title": "Avaliar expressão",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(terminal)"
       },
       {
-        "command": "alloy.medirDesempenho",
+        "command": "aft.medirDesempenho",
         "title": "Medir o desempenho (bench)",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(watch)"
       },
       {
-        "command": "alloy.observarArquivo",
+        "command": "aft.observarArquivo",
         "title": "Observar e reexecutar ao salvar",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(eye)"
       },
       {
-        "command": "alloy.instalarPacotes",
+        "command": "aft.instalarPacotes",
         "title": "Instalar as dependências",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(cloud-download)"
       },
       {
-        "command": "alloy.acrescentarPacote",
+        "command": "aft.acrescentarPacote",
         "title": "Acrescentar um pacote…",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(add)"
       },
       {
-        "command": "alloy.procurarPacote",
+        "command": "aft.procurarPacote",
         "title": "Procurar no registro…",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(search)"
       },
       {
-        "command": "alloy.listarPacotes",
+        "command": "aft.listarPacotes",
         "title": "Pacotes instalados",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(package)"
       },
       {
-        "command": "alloy.pacotesDesatualizados",
+        "command": "aft.pacotesDesatualizados",
         "title": "Pacotes desatualizados",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(arrow-up)"
       },
       {
-        "command": "alloy.arvoreDeDependencias",
+        "command": "aft.arvoreDeDependencias",
         "title": "Árvore de dependências",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(type-hierarchy)"
       },
       {
-        "command": "alloy.infoDoProjeto",
-        "title": "Ver o alloy.toml",
-        "category": "Alloy",
+        "command": "aft.infoDoProjeto",
+        "title": "Ver o aft.toml",
+        "category": "Aft",
         "icon": "$(file-code)"
       },
       {
-        "command": "alloy.limpar",
+        "command": "aft.limpar",
         "title": "Limpar caches e artefatos",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(trash)"
       },
       {
-        "command": "alloy.listarErros",
+        "command": "aft.listarErros",
         "title": "Todos os códigos de erro",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(error)"
       },
       {
-        "command": "alloy.cobertura",
+        "command": "aft.cobertura",
         "title": "Cobertura: quais linhas os testes rodaram",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.coberturaMinima",
+        "command": "aft.coberturaMinima",
         "title": "Cobertura: exigir um mínimo…",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.vitrineDev",
+        "command": "aft.vitrineDev",
         "title": "Vitrine: subir recarregando ao salvar",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.vitrineDoctor",
+        "command": "aft.vitrineDoctor",
         "title": "Vitrine: por que não sobe?",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.devops",
+        "command": "aft.devops",
         "title": "DevOps: gerar artefatos…",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.devopsDoctor",
+        "command": "aft.devopsDoctor",
         "title": "DevOps: o que falta para subir?",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.bigoMedido",
+        "command": "aft.bigoMedido",
         "title": "Big-O: medir e comparar com o analisado",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.bigoCurvas",
+        "command": "aft.bigoCurvas",
         "title": "Big-O: ver as curvas",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.abrirDocDoSimbolo",
+        "command": "aft.abrirDocDoSimbolo",
         "title": "Abrir a documentação do símbolo sob o cursor",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.palavrasReservadas",
+        "command": "aft.palavrasReservadas",
         "title": "As palavras da linguagem (com o exemplo que roda)",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.temaDeCores",
-        "title": "Usar o tema de cores do Alloy",
-        "category": "Alloy"
+        "command": "aft.temaDeCores",
+        "title": "Usar o tema de cores do Aft",
+        "category": "Aft"
       },
       {
-        "command": "alloy.idioma",
+        "command": "aft.idioma",
         "title": "Idioma das mensagens (português / inglês)",
-        "category": "Alloy"
+        "category": "Aft"
       },
       {
-        "command": "alloy.converterArquivo",
-        "title": "Converter este arquivo para Alloy",
-        "category": "Alloy",
+        "command": "aft.converterArquivo",
+        "title": "Converter este arquivo para Aft",
+        "category": "Aft",
         "icon": "$(arrow-swap)"
       },
       {
-        "command": "alloy.converterSelecao",
-        "title": "Converter a seleção para Alloy",
-        "category": "Alloy"
+        "command": "aft.converterSelecao",
+        "title": "Converter a seleção para Aft",
+        "category": "Aft"
       },
       {
-        "command": "alloy.converterPasta",
-        "title": "Converter uma pasta inteira para Alloy",
-        "category": "Alloy"
+        "command": "aft.converterPasta",
+        "title": "Converter uma pasta inteira para Aft",
+        "category": "Aft"
       },
       {
-        "command": "alloy.servidorIniciar",
+        "command": "aft.servidorIniciar",
         "title": "Servidor: subir",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(radio-tower)"
       },
       {
-        "command": "alloy.servidorParar",
+        "command": "aft.servidorParar",
         "title": "Servidor: parar",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(debug-stop)"
       },
       {
-        "command": "alloy.servidorReiniciar",
+        "command": "aft.servidorReiniciar",
         "title": "Servidor: reiniciar",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(debug-restart)"
       },
       {
-        "command": "alloy.servidorAbrir",
+        "command": "aft.servidorAbrir",
         "title": "Servidor: abrir no navegador",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(globe)"
       },
       {
-        "command": "alloy.adotarModulo",
+        "command": "aft.adotarModulo",
         "title": "Adotar um módulo…",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(library)"
       },
       {
-        "command": "alloy.rodarSelecao",
+        "command": "aft.rodarSelecao",
         "title": "Rodar a seleção",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(play)"
       },
       {
-        "command": "alloy.rodarScript",
-        "title": "Rodar um script do alloy.toml…",
-        "category": "Alloy",
+        "command": "aft.rodarScript",
+        "title": "Rodar um script do aft.toml…",
+        "category": "Aft",
         "icon": "$(list-selection)"
       },
       {
-        "command": "alloy.testarProjeto",
+        "command": "aft.testarProjeto",
         "title": "Testes do projeto…",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(beaker)"
       },
       {
-        "command": "alloy.seguranca",
+        "command": "aft.seguranca",
         "title": "Segurança: este arquivo",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(shield)"
       },
       {
-        "command": "alloy.segurancaProjeto",
+        "command": "aft.segurancaProjeto",
         "title": "Segurança: o projeto inteiro",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(shield)"
       },
       {
-        "command": "alloy.oop",
+        "command": "aft.oop",
         "title": "Métricas de objetos (SOLID)",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(symbol-class)"
       },
       {
-        "command": "alloy.oopDiagrama",
+        "command": "aft.oopDiagrama",
         "title": "Diagrama de classes (Mermaid)",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(type-hierarchy)"
       },
       {
-        "command": "alloy.mudancaQuebra",
+        "command": "aft.mudancaQuebra",
         "title": "Esta mudança quebra quem usa?",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(git-compare)"
       },
       {
-        "command": "alloy.ondeRoda",
+        "command": "aft.ondeRoda",
         "title": "Onde este programa roda?",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(globe)"
       },
       {
-        "command": "alloy.porDentro",
+        "command": "aft.porDentro",
         "title": "Por dentro do compilador…",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(circuit-board)"
       },
       {
-        "command": "alloy.grafoDeImports",
+        "command": "aft.grafoDeImports",
         "title": "Quem adota quem",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(references)"
       },
       {
-        "command": "alloy.workspace",
+        "command": "aft.workspace",
         "title": "Pacotes da árvore e conflitos",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(folder-library)"
       },
       {
-        "command": "alloy.gramatica",
+        "command": "aft.gramatica",
         "title": "Como se escreve? (gramática)",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(book)"
       },
       {
-        "command": "alloy.telegram",
+        "command": "aft.telegram",
         "title": "Bot de Telegram…",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(comment-discussion)"
       },
       {
-        "command": "alloy.versoes",
+        "command": "aft.versoes",
         "title": "Versões da linguagem…",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(versions)"
       },
       {
-        "command": "alloy.publicarPacote",
+        "command": "aft.publicarPacote",
         "title": "Publicar um pacote…",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(cloud-upload)"
       },
       {
-        "command": "alloy.porQuePacote",
+        "command": "aft.porQuePacote",
         "title": "Por que este pacote está instalado?",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(question)"
       },
       {
-        "command": "alloy.empacotar",
+        "command": "aft.empacotar",
         "title": "Empacotar o programa num arquivo só",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(archive)"
       },
       {
-        "command": "alloy.novidades",
+        "command": "aft.novidades",
         "title": "Novidades da 1.2.0",
-        "category": "Alloy",
+        "category": "Aft",
         "icon": "$(sparkle)"
       }
     ],
     "menus": {
       "editor/title/run": [
         {
-          "command": "alloy.rodar",
-          "when": "resourceLangId == alloy",
+          "command": "aft.rodar",
+          "when": "resourceLangId == aft",
           "group": "navigation@1"
         },
         {
-          "command": "alloy.rodarComTempo",
-          "when": "resourceLangId == alloy",
+          "command": "aft.rodarComTempo",
+          "when": "resourceLangId == aft",
           "group": "navigation@2"
         },
         {
-          "command": "alloy.rodarDepurando",
-          "when": "resourceLangId == alloy",
+          "command": "aft.rodarDepurando",
+          "when": "resourceLangId == aft",
           "group": "navigation@3"
         }
       ],
       "editor/title": [
         {
-          "command": "alloy.complexidade",
-          "when": "resourceLangId == alloy",
+          "command": "aft.complexidade",
+          "when": "resourceLangId == aft",
           "group": "navigation@9"
         }
       ],
       "editor/context": [
         {
-          "command": "alloy.rodar",
-          "when": "resourceLangId == alloy",
-          "group": "alloy@1"
+          "command": "aft.rodar",
+          "when": "resourceLangId == aft",
+          "group": "aft@1"
         },
         {
-          "command": "alloy.rodarComTempo",
-          "when": "resourceLangId == alloy",
-          "group": "alloy@2"
+          "command": "aft.rodarComTempo",
+          "when": "resourceLangId == aft",
+          "group": "aft@2"
         },
         {
-          "command": "alloy.complexidade",
-          "when": "resourceLangId == alloy",
-          "group": "alloy@3"
+          "command": "aft.complexidade",
+          "when": "resourceLangId == aft",
+          "group": "aft@3"
         },
         {
-          "command": "alloy.explicarErro",
-          "when": "resourceLangId == alloy",
-          "group": "alloy@4"
+          "command": "aft.explicarErro",
+          "when": "resourceLangId == aft",
+          "group": "aft@4"
         },
         {
-          "command": "alloy.abrirDocDoSimbolo",
-          "when": "editorLangId == alloy",
+          "command": "aft.abrirDocDoSimbolo",
+          "when": "editorLangId == aft",
           "group": "navigation@9"
         },
         {
-          "command": "alloy.rodarSelecao",
-          "when": "editorLangId == alloy && editorHasSelection",
-          "group": "alloy@0"
+          "command": "aft.rodarSelecao",
+          "when": "editorLangId == aft && editorHasSelection",
+          "group": "aft@0"
         },
         {
-          "command": "alloy.adotarModulo",
-          "when": "editorLangId == alloy",
-          "group": "alloy@5"
+          "command": "aft.adotarModulo",
+          "when": "editorLangId == aft",
+          "group": "aft@5"
         }
       ],
       "explorer/context": [
         {
-          "command": "alloy.rodar",
-          "when": "resourceExtname == .al",
-          "group": "alloy@1"
+          "command": "aft.rodar",
+          "when": "resourceExtname == .aft",
+          "group": "aft@1"
         }
       ],
       "view/title": [
         {
-          "command": "alloy.conexoes.adicionar",
-          "when": "view == alloyConexoes",
+          "command": "aft.conexoes.adicionar",
+          "when": "view == aftConexoes",
           "group": "navigation@1"
         },
         {
-          "command": "alloy.conexoes.atualizar",
-          "when": "view == alloyConexoes",
+          "command": "aft.conexoes.atualizar",
+          "when": "view == aftConexoes",
           "group": "navigation@2"
         }
       ],
       "view/item/context": [
         {
-          "command": "alloy.conexoes.testar",
-          "when": "view == alloyConexoes && viewItem == conexao",
+          "command": "aft.conexoes.testar",
+          "when": "view == aftConexoes && viewItem == conexao",
           "group": "inline@1"
         },
         {
-          "command": "alloy.conexoes.inserir",
-          "when": "view == alloyConexoes && viewItem == tabela",
+          "command": "aft.conexoes.inserir",
+          "when": "view == aftConexoes && viewItem == tabela",
           "group": "inline@1"
         },
         {
-          "command": "alloy.conexoes.remover",
-          "when": "view == alloyConexoes && viewItem == conexao"
+          "command": "aft.conexoes.remover",
+          "when": "view == aftConexoes && viewItem == conexao"
         }
       ]
     },
     "keybindings": [
       {
-        "command": "alloy.rodar",
+        "command": "aft.rodar",
         "key": "ctrl+f5",
         "mac": "cmd+f5",
-        "when": "resourceLangId == alloy"
+        "when": "resourceLangId == aft"
       },
       {
-        "command": "alloy.rodarComTempo",
+        "command": "aft.rodarComTempo",
         "key": "ctrl+shift+f5",
         "mac": "cmd+shift+f5",
-        "when": "resourceLangId == alloy"
+        "when": "resourceLangId == aft"
       },
       {
-        "command": "alloy.complexidade",
+        "command": "aft.complexidade",
         "key": "ctrl+alt+o",
         "mac": "cmd+alt+o",
-        "when": "resourceLangId == alloy"
+        "when": "resourceLangId == aft"
       },
       {
-        "command": "alloy.testar",
+        "command": "aft.testar",
         "key": "ctrl+alt+t",
         "mac": "cmd+alt+t",
-        "when": "resourceLangId == alloy"
+        "when": "resourceLangId == aft"
       },
       {
-        "command": "alloy.abrirDocDoSimbolo",
+        "command": "aft.abrirDocDoSimbolo",
         "key": "shift+f1",
-        "when": "editorTextFocus && editorLangId == alloy"
+        "when": "editorTextFocus && editorLangId == aft"
       },
       {
-        "command": "alloy.rodarSelecao",
+        "command": "aft.rodarSelecao",
         "key": "ctrl+alt+enter",
         "mac": "cmd+alt+enter",
-        "when": "editorTextFocus && editorHasSelection && editorLangId == alloy"
+        "when": "editorTextFocus && editorHasSelection && editorLangId == aft"
       },
       {
-        "command": "alloy.adotarModulo",
+        "command": "aft.adotarModulo",
         "key": "ctrl+alt+a",
         "mac": "cmd+alt+a",
-        "when": "editorTextFocus && editorLangId == alloy"
+        "when": "editorTextFocus && editorLangId == aft"
       }
     ],
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "alloy",
-          "title": "Alloy",
+          "id": "aft",
+          "title": "Aft",
           "icon": "marca.svg"
         }
       ]
     },
     "views": {
-      "alloy": [
+      "aft": [
         {
-          "id": "alloyFerramentas",
+          "id": "aftFerramentas",
           "name": "Ferramentas",
           "icon": "$(tools)",
-          "contextualTitle": "Ferramentas do Alloy"
+          "contextualTitle": "Ferramentas do Aft"
         },
         {
-          "id": "alloyConexoes",
+          "id": "aftConexoes",
           "name": "Bancos de dados",
           "icon": "$(database)",
           "contextualTitle": "Conexões do Forge"
@@ -730,29 +728,24 @@
       ]
     },
     "configuration": {
-      "title": "Alloy",
+      "title": "Aft",
       "properties": {
-        "alloy.caminho": {
+        "aft.caminho": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Caminho do executável `alloy`. Vazio procura no PATH e em `~/.alloy/bin`."
+          "markdownDescription": "Caminho do executável `aft`. Vazio procura no PATH e em `~/.aft/bin`."
         },
-        "alloy.reconhecerMicrosoft": {
-          "type": "boolean",
-          "default": true,
-          "markdownDescription": "Reconhece os `.al` da linguagem AL da Microsoft (Business Central) pelo conteúdo e os entrega à extensão dela. Quem já definiu `files.associations` para `*.al` não é afetado."
-        },
-        "alloy.verificar": {
+        "aft.verificar": {
           "type": "boolean",
           "default": true,
           "description": "Sublinha erros e avisos com o analisador da linguagem — o mesmo que roda no CI."
         },
-        "alloy.complexidade.mostrar": {
+        "aft.complexidade.mostrar": {
           "type": "boolean",
           "default": true,
           "description": "Mostra a complexidade (Big-O) acima de cada ação."
         },
-        "alloy.complexidade.avisarAcimaDe": {
+        "aft.complexidade.avisarAcimaDe": {
           "type": "string",
           "default": "O(n log n)",
           "enum": [
@@ -765,52 +758,52 @@
           ],
           "markdownDescription": "Marca com `⟵ acima do limite` o que passar desta classe."
         },
-        "alloy.custoDeImport": {
+        "aft.custoDeImport": {
           "type": "boolean",
           "default": true,
           "description": "Mostra quantos símbolos cada 'adopt' traz, ao lado da linha."
         },
-        "alloy.formatarAoSalvar": {
+        "aft.formatarAoSalvar": {
           "type": "boolean",
           "default": false,
-          "description": "Roda 'alloy fmt' ao salvar."
+          "description": "Roda 'aft fmt' ao salvar."
         },
-        "alloy.servidor.ativo": {
+        "aft.servidor.ativo": {
           "type": "boolean",
           "default": true,
-          "description": "Usa o servidor de linguagem (autocompletar, hover, ir-para-definição, renomear). Desligue para voltar ao diagnóstico simples do 'alloy check' ao salvar."
+          "description": "Usa o servidor de linguagem (autocompletar, hover, ir-para-definição, renomear). Desligue para voltar ao diagnóstico simples do 'aft check' ao salvar."
         },
-        "alloy.servidor.log": {
+        "aft.servidor.log": {
           "type": "string",
           "default": "",
           "description": "Caminho de um arquivo onde o servidor grava o que acontece. Vazio = não grava."
         },
-        "alloy.barra.principal": {
+        "aft.barra.principal": {
           "type": "boolean",
           "default": true,
           "description": "Mostra na barra de status: o item principal, que abre o menu com tudo. Uma barra cheia é uma barra que ninguém lê — desligue o que não usar."
         },
-        "alloy.barra.diagnosticos": {
+        "aft.barra.diagnosticos": {
           "type": "boolean",
           "default": true,
           "description": "Mostra na barra de status: quantos erros e avisos há neste arquivo. Uma barra cheia é uma barra que ninguém lê — desligue o que não usar."
         },
-        "alloy.barra.complexidade": {
+        "aft.barra.complexidade": {
           "type": "boolean",
           "default": true,
           "description": "Mostra na barra de status: o custo da ação onde o cursor está. Uma barra cheia é uma barra que ninguém lê — desligue o que não usar."
         },
-        "alloy.barra.rodar": {
+        "aft.barra.rodar": {
           "type": "boolean",
           "default": true,
           "description": "Mostra na barra de status: o botão de rodar. Uma barra cheia é uma barra que ninguém lê — desligue o que não usar."
         },
-        "alloy.barra.testes": {
+        "aft.barra.testes": {
           "type": "boolean",
           "default": true,
           "description": "Mostra na barra de status: o resultado da última execução de testes. Uma barra cheia é uma barra que ninguém lê — desligue o que não usar."
         },
-        "alloy.idioma": {
+        "aft.idioma": {
           "type": "string",
           "enum": [
             "automatico",
@@ -818,29 +811,29 @@
             "en"
           ],
           "enumDescriptions": [
-            "deixa o Alloy decidir (português, hoje)",
+            "deixa o Aft decidir (português, hoje)",
             "português",
             "inglês — o texto original, que é o que aparece nas buscas"
           ],
           "default": "automatico",
-          "markdownDescription": "Idioma das mensagens do runtime e do analisador (`AL_IDIOMA`). Vale para tudo o que a extensão rodar: o sublinhado no editor e a saída do terminal falam o mesmo idioma."
+          "markdownDescription": "Idioma das mensagens do runtime e do analisador (`AFT_IDIOMA`). Vale para tudo o que a extensão rodar: o sublinhado no editor e a saída do terminal falam o mesmo idioma."
         },
-        "alloy.servidor.porta": {
+        "aft.servidor.porta": {
           "type": "number",
           "default": 8000,
           "description": "A porta em que o servidor sobe."
         },
-        "alloy.servidor.host": {
+        "aft.servidor.host": {
           "type": "string",
           "default": "127.0.0.1",
           "description": "O endereço em que o servidor escuta. Dentro de um container use 0.0.0.0 — o padrão responde só a si mesmo, e o log diz 'no ar' enquanto o navegador não recebe nada."
         },
-        "alloy.servidor.abrirNavegador": {
+        "aft.servidor.abrirNavegador": {
           "type": "boolean",
           "default": true,
           "description": "Abrir o navegador depois de subir o servidor."
         },
-        "alloy.seguranca.aoSalvar": {
+        "aft.seguranca.aoSalvar": {
           "type": "boolean",
           "default": true,
           "description": "Ao salvar, procura segredo escrito no código e padrão arriscado, e sublinha a linha."
@@ -849,8 +842,8 @@
     },
     "problemMatchers": [
       {
-        "name": "alloy",
-        "owner": "alloy",
+        "name": "aft",
+        "owner": "aft",
         "fileLocation": [
           "autoDetect",
           "${workspaceFolder}"
@@ -867,7 +860,7 @@
     ],
     "taskDefinitions": [
       {
-        "type": "alloy",
+        "type": "aft",
         "required": [
           "comando"
         ],
@@ -892,15 +885,15 @@
     ],
     "breakpoints": [
       {
-        "language": "alloy"
+        "language": "aft"
       }
     ],
     "debuggers": [
       {
-        "type": "alloy",
-        "label": "Alloy",
+        "type": "aft",
+        "label": "Aft",
         "languages": [
-          "alloy"
+          "aft"
         ],
         "configurationAttributes": {
           "launch": {
@@ -910,7 +903,7 @@
             "properties": {
               "program": {
                 "type": "string",
-                "description": "O .al a depurar.",
+                "description": "O .aft a depurar.",
                 "default": "${file}"
               },
               "args": {
@@ -923,7 +916,7 @@
               },
               "cwd": {
                 "type": "string",
-                "description": "A pasta de trabalho. A do projeto, e nao a do arquivo: e ela que tem o alloy.toml.",
+                "description": "A pasta de trabalho. A do projeto, e nao a do arquivo: e ela que tem o aft.toml.",
                 "default": "${workspaceFolder}"
               },
               "stopOnEntry": {
@@ -936,7 +929,7 @@
         },
         "initialConfigurations": [
           {
-            "type": "alloy",
+            "type": "aft",
             "request": "launch",
             "name": "Depurar este arquivo",
             "program": "${file}",
@@ -946,10 +939,10 @@
         ],
         "configurationSnippets": [
           {
-            "label": "Alloy: depurar o arquivo aberto",
+            "label": "Aft: depurar o arquivo aberto",
             "description": "Para nos breakpoints da margem, com pilha e variaveis no painel.",
             "body": {
-              "type": "alloy",
+              "type": "aft",
               "request": "launch",
               "name": "Depurar este arquivo",
               "program": "^\"\\${file}\"",
@@ -958,13 +951,13 @@
             }
           },
           {
-            "label": "Alloy: depurar o entrypoint do projeto",
-            "description": "O 'entry' do alloy.toml, normalmente src/main.al.",
+            "label": "Aft: depurar o entrypoint do projeto",
+            "description": "O 'entry' do aft.toml, normalmente src/main.aft.",
             "body": {
-              "type": "alloy",
+              "type": "aft",
               "request": "launch",
               "name": "Depurar o projeto",
-              "program": "^\"\\${workspaceFolder}/src/main.al\"",
+              "program": "^\"\\${workspaceFolder}/src/main.aft\"",
               "cwd": "^\"\\${workspaceFolder}\"",
               "stopOnEntry": false
             }
@@ -974,31 +967,31 @@
     ],
     "themes": [
       {
-        "label": "Alloy Escuro",
+        "label": "Aft Escuro",
         "uiTheme": "vs-dark",
-        "path": "./themes/alloy-escuro.json"
+        "path": "./themes/aft-escuro.json"
       },
       {
-        "label": "Alloy Claro",
+        "label": "Aft Claro",
         "uiTheme": "vs",
-        "path": "./themes/alloy-claro.json"
+        "path": "./themes/aft-claro.json"
       },
       {
-        "label": "Alloy Meia-noite",
+        "label": "Aft Meia-noite",
         "uiTheme": "vs-dark",
-        "path": "./themes/alloy-meia-noite.json"
+        "path": "./themes/aft-meia-noite.json"
       }
     ],
     "walkthroughs": [
       {
         "id": "comecar",
-        "title": "Comece com o Alloy",
+        "title": "Comece com o Aft",
         "description": "Do primeiro programa ao projeto com testes.",
         "steps": [
           {
             "id": "instalar",
             "title": "Instale a linguagem",
-            "description": "A extensão usa o comando `alloy`.\n[Como instalar](https://alloy-lang.com.br/docs/instalacao)\n[Informar o caminho](command:workbench.action.openSettings?%22alloy.caminho%22)",
+            "description": "A extensão usa o comando `aft`.\n[Como instalar](https://aft.estevamsouza.com.br/docs/instalacao)\n[Informar o caminho](command:workbench.action.openSettings?%22aft.caminho%22)",
             "media": {
               "markdown": "guia/instalar.md"
             }
@@ -1006,7 +999,7 @@
           {
             "id": "projeto",
             "title": "Crie um projeto",
-            "description": "Os modelos rodam e passam nos próprios testes.\n[Novo projeto](command:alloy.novoProjeto)",
+            "description": "Os modelos rodam e passam nos próprios testes.\n[Novo projeto](command:aft.novoProjeto)",
             "media": {
               "markdown": "guia/projeto.md"
             }
@@ -1014,7 +1007,7 @@
           {
             "id": "rodar",
             "title": "Rode e meça",
-            "description": "`Ctrl+F5` roda; com `Shift`, mede o tempo.\n[Rodar](command:alloy.rodar)",
+            "description": "`Ctrl+F5` roda; com `Shift`, mede o tempo.\n[Rodar](command:aft.rodar)",
             "media": {
               "markdown": "guia/rodar.md"
             }
@@ -1022,7 +1015,7 @@
           {
             "id": "testar",
             "title": "Teste e confira",
-            "description": "[Testes do projeto](command:alloy.testarProjeto)\n[Segurança do projeto](command:alloy.segurancaProjeto)",
+            "description": "[Testes do projeto](command:aft.testarProjeto)\n[Segurança do projeto](command:aft.segurancaProjeto)",
             "media": {
               "markdown": "guia/testar.md"
             }
@@ -1030,7 +1023,7 @@
           {
             "id": "descobrir",
             "title": "Descubra o resto",
-            "description": "[Adotar um módulo](command:alloy.adotarModulo)\n[Como se escreve?](command:alloy.gramatica)\n[Novidades](command:alloy.novidades)",
+            "description": "[Adotar um módulo](command:aft.adotarModulo)\n[Como se escreve?](command:aft.gramatica)\n[Novidades](command:aft.novidades)",
             "media": {
               "markdown": "guia/descobrir.md"
             }
@@ -1041,10 +1034,9 @@
   },
   "main": "./out/extension.js",
   "activationEvents": [
-    "onLanguage:alloy",
-    "onLanguage:al",
-    "workspaceContains:**/alloy.toml",
-    "workspaceContains:**/*.al"
+    "onLanguage:aft",
+    "workspaceContains:**/aft.toml",
+    "workspaceContains:**/*.aft"
   ],
   "scripts": {
     "vscode:prepublish": "npm run compile",
@@ -1062,6 +1054,6 @@
     "vscode-languageclient": "^9.0.1"
   },
   "bugs": {
-    "url": "https://github.com/estevam5s/alloy-language/issues"
+    "url": "https://github.com/estevam5s/aft-language/issues"
   }
 }

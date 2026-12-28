@@ -1,6 +1,6 @@
 {
   "$schema": "vscode://schemas/color-theme",
-  "name": "Alloy Meia-noite",
+  "name": "Aft Meia-noite",
   "type": "dark",
   "semanticHighlighting": true,
   "semanticTokenColors": {
@@ -519,9 +519,9 @@
       }
     },
     {
-      "name": "Alloy · acao",
+      "name": "Aft · acao",
       "scope": [
-        "entity.name.function.alloy"
+        "entity.name.function.aft"
       ],
       "settings": {
         "foreground": "#ADE1FF",
@@ -529,9 +529,9 @@
       }
     },
     {
-      "name": "Alloy · assincrono",
+      "name": "Aft · assincrono",
       "scope": [
-        "keyword.other.async.alloy"
+        "keyword.other.async.aft"
       ],
       "settings": {
         "foreground": "#74DDF9",
@@ -539,19 +539,19 @@
       }
     },
     {
-      "name": "Alloy · chamada",
+      "name": "Aft · chamada",
       "scope": [
-        "entity.name.function.call.alloy"
+        "entity.name.function.call.aft"
       ],
       "settings": {
         "foreground": "#ADE1FF"
       }
     },
     {
-      "name": "Alloy · comentario",
+      "name": "Aft · comentario",
       "scope": [
-        "comment.line.double-slash.alloy",
-        "comment.line.number-sign.alloy"
+        "comment.line.double-slash.aft",
+        "comment.line.number-sign.aft"
       ],
       "settings": {
         "foreground": "#8FA3C8",
@@ -559,19 +559,19 @@
       }
     },
     {
-      "name": "Alloy · constante",
+      "name": "Aft · constante",
       "scope": [
-        "constant.language.alloy",
-        "constant.language.http.alloy"
+        "constant.language.aft",
+        "constant.language.http.aft"
       ],
       "settings": {
         "foreground": "#FFB184"
       }
     },
     {
-      "name": "Alloy · contrato",
+      "name": "Aft · contrato",
       "scope": [
-        "keyword.other.contract.alloy"
+        "keyword.other.contract.aft"
       ],
       "settings": {
         "foreground": "#F7D27C",
@@ -579,11 +579,11 @@
       }
     },
     {
-      "name": "Alloy · controle",
+      "name": "Aft · controle",
       "scope": [
-        "keyword.control.conditional.alloy",
-        "keyword.control.flow.alloy",
-        "keyword.control.loop.alloy"
+        "keyword.control.conditional.aft",
+        "keyword.control.flow.aft",
+        "keyword.control.loop.aft"
       ],
       "settings": {
         "foreground": "#8CBBFF",
@@ -591,9 +591,9 @@
       }
     },
     {
-      "name": "Alloy · dados",
+      "name": "Aft · dados",
       "scope": [
-        "keyword.other.data.alloy"
+        "keyword.other.data.aft"
       ],
       "settings": {
         "foreground": "#86E8B8",
@@ -601,9 +601,9 @@
       }
     },
     {
-      "name": "Alloy · declaracao",
+      "name": "Aft · declaracao",
       "scope": [
-        "storage.type.alloy"
+        "storage.type.aft"
       ],
       "settings": {
         "foreground": "#6FAAFF",
@@ -611,10 +611,10 @@
       }
     },
     {
-      "name": "Alloy · decorador",
+      "name": "Aft · decorador",
       "scope": [
-        "entity.name.function.decorator.alloy",
-        "keyword.other.meta.alloy"
+        "entity.name.function.decorator.aft",
+        "keyword.other.meta.aft"
       ],
       "settings": {
         "foreground": "#E0CAFF",
@@ -622,27 +622,27 @@
       }
     },
     {
-      "name": "Alloy · embutida",
+      "name": "Aft · embutida",
       "scope": [
-        "support.function.builtin.alloy"
+        "support.function.builtin.aft"
       ],
       "settings": {
         "foreground": "#8FE3D2"
       }
     },
     {
-      "name": "Alloy · escape",
+      "name": "Aft · escape",
       "scope": [
-        "constant.character.escape.alloy"
+        "constant.character.escape.aft"
       ],
       "settings": {
         "foreground": "#F5B08F"
       }
     },
     {
-      "name": "Alloy · excecao",
+      "name": "Aft · excecao",
       "scope": [
-        "keyword.control.exception.alloy"
+        "keyword.control.exception.aft"
       ],
       "settings": {
         "foreground": "#FF9D8F",
@@ -650,18 +650,18 @@
       }
     },
     {
-      "name": "Alloy · importacao",
+      "name": "Aft · importacao",
       "scope": [
-        "keyword.control.import.alloy"
+        "keyword.control.import.aft"
       ],
       "settings": {
         "foreground": "#8FE3D2"
       }
     },
     {
-      "name": "Alloy · kiln",
+      "name": "Aft · kiln",
       "scope": [
-        "keyword.other.kiln.alloy"
+        "keyword.other.kiln.aft"
       ],
       "settings": {
         "foreground": "#DBB0F0",
@@ -669,10 +669,10 @@
       }
     },
     {
-      "name": "Alloy · modificador",
+      "name": "Aft · modificador",
       "scope": [
-        "storage.modifier.alloy",
-        "storage.modifier.oop.alloy"
+        "storage.modifier.aft",
+        "storage.modifier.oop.aft"
       ],
       "settings": {
         "foreground": "#AFC3E6",
@@ -680,9 +680,9 @@
       }
     },
     {
-      "name": "Alloy · modulo",
+      "name": "Aft · modulo",
       "scope": [
-        "support.class.module.alloy"
+        "support.class.module.aft"
       ],
       "settings": {
         "foreground": "#8FE3D2",
@@ -690,72 +690,72 @@
       }
     },
     {
-      "name": "Alloy · nome-constante",
+      "name": "Aft · nome-constante",
       "scope": [
-        "variable.other.constant.alloy"
+        "variable.other.constant.aft"
       ],
       "settings": {
         "foreground": "#FAD7B8"
       }
     },
     {
-      "name": "Alloy · numero",
+      "name": "Aft · numero",
       "scope": [
-        "constant.numeric.binary.alloy",
-        "constant.numeric.decimal.alloy",
-        "constant.numeric.float.alloy",
-        "constant.numeric.hex.alloy",
-        "constant.numeric.integer.alloy"
+        "constant.numeric.binary.aft",
+        "constant.numeric.decimal.aft",
+        "constant.numeric.float.aft",
+        "constant.numeric.hex.aft",
+        "constant.numeric.integer.aft"
       ],
       "settings": {
         "foreground": "#F5B08F"
       }
     },
     {
-      "name": "Alloy · objeto",
+      "name": "Aft · objeto",
       "scope": [
-        "keyword.other.oop.alloy"
+        "keyword.other.oop.aft"
       ],
       "settings": {
         "foreground": "#B4D2FF"
       }
     },
     {
-      "name": "Alloy · operador",
+      "name": "Aft · operador",
       "scope": [
-        "keyword.operator.arithmetic.alloy",
-        "keyword.operator.arrow.alloy",
-        "keyword.operator.assignment.alloy",
-        "keyword.operator.comparison.alloy",
-        "keyword.operator.nullish.alloy",
-        "keyword.operator.spread.alloy"
+        "keyword.operator.arithmetic.aft",
+        "keyword.operator.arrow.aft",
+        "keyword.operator.assignment.aft",
+        "keyword.operator.comparison.aft",
+        "keyword.operator.nullish.aft",
+        "keyword.operator.spread.aft"
       ],
       "settings": {
         "foreground": "#B7C6E2"
       }
     },
     {
-      "name": "Alloy · operador-palavra",
+      "name": "Aft · operador-palavra",
       "scope": [
-        "keyword.operator.word.alloy"
+        "keyword.operator.word.aft"
       ],
       "settings": {
         "foreground": "#B4D2FF"
       }
     },
     {
-      "name": "Alloy · palavra-tipo",
+      "name": "Aft · palavra-tipo",
       "scope": [
-        "keyword.other.tipo.alloy"
+        "keyword.other.tipo.aft"
       ],
       "settings": {
         "foreground": "#C2B9FF"
       }
     },
     {
-      "name": "Alloy · pipeline",
+      "name": "Aft · pipeline",
       "scope": [
-        "keyword.operator.pipeline.alloy"
+        "keyword.operator.pipeline.aft"
       ],
       "settings": {
         "foreground": "#8CBBFF",
@@ -763,36 +763,36 @@
       }
     },
     {
-      "name": "Alloy · pontuacao",
+      "name": "Aft · pontuacao",
       "scope": [
-        "punctuation.section.embedded.alloy"
+        "punctuation.section.embedded.aft"
       ],
       "settings": {
         "foreground": "#B7C6E2"
       }
     },
     {
-      "name": "Alloy · primeiro-plano",
+      "name": "Aft · primeiro-plano",
       "scope": [
-        "meta.embedded.expression.alloy"
+        "meta.embedded.expression.aft"
       ],
       "settings": {
         "foreground": "#E6EEFC"
       }
     },
     {
-      "name": "Alloy · propriedade",
+      "name": "Aft · propriedade",
       "scope": [
-        "variable.other.property.alloy"
+        "variable.other.property.aft"
       ],
       "settings": {
         "foreground": "#CFDDF7"
       }
     },
     {
-      "name": "Alloy · teste",
+      "name": "Aft · teste",
       "scope": [
-        "keyword.other.crucible.alloy"
+        "keyword.other.crucible.aft"
       ],
       "settings": {
         "foreground": "#FFB0CF",
@@ -800,30 +800,30 @@
       }
     },
     {
-      "name": "Alloy · texto",
+      "name": "Aft · texto",
       "scope": [
-        "string.interpolated.alloy",
-        "string.quoted.double.alloy",
-        "string.quoted.single.alloy",
-        "string.quoted.triple.alloy"
+        "string.interpolated.aft",
+        "string.quoted.double.aft",
+        "string.quoted.single.aft",
+        "string.quoted.triple.aft"
       ],
       "settings": {
         "foreground": "#B5DC95"
       }
     },
     {
-      "name": "Alloy · tipo",
+      "name": "Aft · tipo",
       "scope": [
-        "entity.name.type.alloy"
+        "entity.name.type.aft"
       ],
       "settings": {
         "foreground": "#A0D6F5"
       }
     },
     {
-      "name": "Alloy · tipo-embutido",
+      "name": "Aft · tipo-embutido",
       "scope": [
-        "support.type.alloy"
+        "support.type.aft"
       ],
       "settings": {
         "foreground": "#A0D6F5",

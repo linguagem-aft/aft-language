@@ -12,8 +12,8 @@
  * 1. **Terminal próprio, um por projeto.** O do `run` é reaproveitado
  *    entre execuções; se o servidor morar nele, a próxima execução mata
  *    o servidor sem avisar.
- * 2. **A entrada é descoberta, não perguntada.** `alloy.toml` diz qual
- *    é; sem ele, procura-se por `main.al`/`app.al`/`servidor.al` na
+ * 2. **A entrada é descoberta, não perguntada.** `aft.toml` diz qual
+ *    é; sem ele, procura-se por `main.aft`/`app.aft`/`servidor.aft` na
  *    raiz. Perguntar a cada vez é o tipo de atrito que faz a pessoa
  *    voltar para o terminal.
  * 3. **`--host` e porta ficam visíveis e configuráveis.** Dentro de um
@@ -28,11 +28,11 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 
-import { exigirExecutavel, projetoDe, raizDe } from './alloy';
+import { exigirExecutavel, projetoDe, raizDe } from './aft';
 
 /** Os nomes que um arquivo de entrada costuma ter. */
-const CANDIDATOS = ['main.al', 'app.al', 'servidor.al', 'server.al',
-                    'src/main.al', 'src/app.al', 'src/servidor.al'];
+const CANDIDATOS = ['main.aft', 'app.aft', 'servidor.aft', 'server.aft',
+                    'src/main.aft', 'src/app.aft', 'src/servidor.aft'];
 
 type Servidor = {
   terminal: vscode.Terminal;
@@ -47,7 +47,7 @@ let indicador: vscode.StatusBarItem | undefined;
 export function prepararIndicador(contexto: vscode.ExtensionContext) {
   indicador = vscode.window.createStatusBarItem(
     vscode.StatusBarAlignment.Left, 96);
-  indicador.command = 'alloy.servidorParar';
+  indicador.command = 'aft.servidorParar';
   contexto.subscriptions.push(indicador);
   atualizarIndicador();
 }
@@ -59,14 +59,14 @@ function atualizarIndicador() {
     return;
   }
   const portas = [...emPe.values()].map((s) => s.porta).join(', ');
-  indicador.text = `$(radio-tower) Alloy :${portas}`;
-  indicador.tooltip = 'Um servidor Alloy está no ar. Clique para parar.';
+  indicador.text = `$(radio-tower) Aft :${portas}`;
+  indicador.tooltip = 'Um servidor Aft está no ar. Clique para parar.';
   indicador.show();
 }
 
-/** O `entrada = ` do alloy.toml, quando houver. */
+/** O `entrada = ` do aft.toml, quando houver. */
 function entradaDoManifesto(raiz: string): string | null {
-  const manifesto = path.join(raiz, 'alloy.toml');
+  const manifesto = path.join(raiz, 'aft.toml');
   if (!fs.existsSync(manifesto)) return null;
   try {
     const texto = fs.readFileSync(manifesto, 'utf8');
@@ -83,11 +83,11 @@ function entradaDoManifesto(raiz: string): string | null {
  * Qual arquivo sobe o servidor.
  *
  * A ordem importa: o que está aberto ganha do manifesto, porque quem
- * apertou o botão com `api.al` na tela quer subir `api.al`.
+ * apertou o botão com `api.aft` na tela quer subir `api.aft`.
  */
 function descobrirEntrada(raiz: string): string | null {
   const aberto = vscode.window.activeTextEditor?.document;
-  if (aberto?.languageId === 'alloy' && !aberto.isUntitled) {
+  if (aberto?.languageId === 'aft' && !aberto.isUntitled) {
     const texto = aberto.getText();
     if (/\bignite\b|\bV\.rodar\b|\bVitrine\.rodar\b/.test(texto)) {
       return aberto.uri.fsPath;
@@ -99,7 +99,7 @@ function descobrirEntrada(raiz: string): string | null {
     const completo = path.join(raiz, candidato);
     if (fs.existsSync(completo)) return completo;
   }
-  return aberto?.languageId === 'alloy' ? aberto.uri.fsPath : null;
+  return aberto?.languageId === 'aft' ? aberto.uri.fsPath : null;
 }
 
 /** Um arquivo que chama `V.montar`/`V.rodar` é Vitrine, e sobe por outro comando. */
@@ -113,7 +113,7 @@ function ehVitrine(arquivo: string): boolean {
 }
 
 function configuracao() {
-  const config = vscode.workspace.getConfiguration('alloy');
+  const config = vscode.workspace.getConfiguration('aft');
   return {
     porta: config.get<number>('servidor.porta', 8000),
     host: config.get<string>('servidor.host', '127.0.0.1'),
@@ -146,7 +146,7 @@ export async function servidorIniciar() {
   if (!arquivo) {
     vscode.window.showWarningMessage(
       'Não achei o arquivo que sobe o servidor. ' +
-      'Abra-o, ou declare a entrada no alloy.toml.');
+      'Abra-o, ou declare a entrada no aft.toml.');
     return;
   }
 
@@ -157,7 +157,7 @@ export async function servidorIniciar() {
   const relativo = path.relative(raiz, arquivo) || arquivo;
 
   const terminal = vscode.window.createTerminal({
-    name: `Alloy — servidor (${path.basename(arquivo)})`,
+    name: `Aft — servidor (${path.basename(arquivo)})`,
     iconPath: new vscode.ThemeIcon('radio-tower'),
   });
   terminal.show(true);
@@ -183,7 +183,7 @@ export async function servidorIniciar() {
 export async function servidorParar(raizPedida?: string) {
   const raiz = raizPedida ?? [...emPe.keys()][0];
   if (!raiz || !emPe.has(raiz)) {
-    vscode.window.showInformationMessage('Nenhum servidor Alloy no ar.');
+    vscode.window.showInformationMessage('Nenhum servidor Aft no ar.');
     return;
   }
   const servidor = emPe.get(raiz)!;

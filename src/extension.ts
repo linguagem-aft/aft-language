@@ -1,5 +1,5 @@
 /**
- * Alloy no VS Code.
+ * Aft no VS Code.
  *
  * A extensão não reimplementa nada da linguagem: ela chama a CLI e
  * desenha o resultado. Isso é o que garante que o sublinhado no editor,
@@ -17,7 +17,7 @@ import { ArvoreDeFerramentas } from './ferramentas';
 import { LenteDeComplexidade, acoesDe, explicar } from './complexidade';
 import { abrirCurvas, medirComplexidade } from './bigo';
 import { criarProjeto } from './projetos';
-import { esquecerExecutavel, exigirExecutavel, raizDe, rodar } from './alloy';
+import { esquecerExecutavel, exigirExecutavel, raizDe, rodar } from './aft';
 import { Verificador } from './diagnosticos';
 import * as depuracao from './depuracao';
 import { iniciarServidor, reiniciarServidor, servidorAtivo } from './servidor';
@@ -42,18 +42,14 @@ import * as av from './avancado';
 import * as completar from './completar';
 import * as seg from './seguranca';
 import * as tarefas from './tarefas';
-import * as vizinha from './vizinha';
 
 let barra: Barra;
 
 export function activate(contexto: vscode.ExtensionContext) {
-  const saida = vscode.window.createOutputChannel('Alloy');
+  const saida = vscode.window.createOutputChannel('Aft');
   contexto.subscriptions.push(saida);
 
-  // Antes de tudo: um `.al` da Microsoft não pode chegar ao analisador.
-  vizinha.registrar(contexto, saida);
-
-  // A depuração no painel do editor. O adaptador é `alloy dap`:
+  // A depuração no painel do editor. O adaptador é `aft dap`:
   // aqui não há lógica de depuração nenhuma.
   depuracao.registrar(contexto);
 
@@ -65,10 +61,7 @@ export function activate(contexto: vscode.ExtensionContext) {
   // tecla, e o Verificador só ao salvar. Com os dois ligados, o mesmo
   // erro apareceria duas vezes no painel de problemas — e um deles
   // ficaria desatualizado, que é pior que não estar lá.
-  // Num projeto do Business Central não há o que analisar, e avisar que
-  // falta o executável do Alloy seria ruído para quem não o usa ali.
-  const subir = vizinha.soDaMicrosoft()
-    ? Promise.resolve(false) : iniciarServidor(contexto, saida);
+  const subir = iniciarServidor(contexto, saida);
   subir.then((subiu) => {
     if (subiu) {
       verificador.desligar();
@@ -90,7 +83,7 @@ export function activate(contexto: vscode.ExtensionContext) {
 
   // ── os testes no painel do editor ──
   //
-  // O `alloy test` já era bom; o que faltava era ele aparecer onde
+  // O `aft test` já era bom; o que faltava era ele aparecer onde
   // se olha, com o triângulo ao lado de cada `trial`.
   testes.registrar(contexto, (passaram, total) =>
     barra.contarTestes(passaram, total));
@@ -101,100 +94,100 @@ export function activate(contexto: vscode.ExtensionContext) {
 
   // ── comandos ──
   const comandos: [string, (...a: any[]) => any][] = [
-    ['alloy.reiniciarServidor', () => reiniciarServidor(contexto, saida)],
+    ['aft.reiniciarServidor', () => reiniciarServidor(contexto, saida)],
 
     // Os que faltavam entre a CLI e o editor. Descobrir um comando de
     // CLI exige ler '--help', e ler '--help' exige já suspeitar que ele
     // existe — a paleta é onde se descobre.
-    ['alloy.verTokens', cmd.verTokens],
-    ['alloy.verAst', cmd.verAst],
-    ['alloy.verEstatisticas', cmd.verEstatisticas],
-    ['alloy.perfilar', cmd.perfilar],
-    ['alloy.porQue', cmd.porQue],
-    ['alloy.lint', cmd.lint],
-    ['alloy.corrigir', cmd.corrigir],
-    ['alloy.gerarDoc', cmd.gerarDoc],
-    ['alloy.crucible', cmd.crucible],
-    ['alloy.depurarNoEditor', cmd.depurarNoEditor],
-    ['alloy.depurar', cmd.depurar],
-    ['alloy.avaliar', cmd.avaliar],
-    ['alloy.medirDesempenho', cmd.medirDesempenho],
-    ['alloy.observarArquivo', cmd.observarArquivo],
-    ['alloy.instalarPacotes', cmd.instalarPacotes],
-    ['alloy.acrescentarPacote', cmd.acrescentarPacote],
-    ['alloy.procurarPacote', cmd.procurarPacote],
-    ['alloy.listarPacotes', cmd.listarPacotes],
-    ['alloy.pacotesDesatualizados', cmd.pacotesDesatualizados],
-    ['alloy.arvoreDeDependencias', cmd.arvoreDeDependencias],
-    ['alloy.infoDoProjeto', cmd.infoDoProjeto],
-    ['alloy.limpar', cmd.limpar],
-    ['alloy.listarErros', cmd.listarErros],
-    ['alloy.rodar', () => comEditor((d) => rodarNoTerminal(d))],
-    ['alloy.rodarComTempo', () => comEditor((d) => rodarEMostrarTempo(d))],
-    ['alloy.rodarDepurando', () => comEditor((d) => rodarNoTerminal(d, ['--debug']))],
-    ['alloy.medirRepetido', () => comEditor((d) => medirRepetido(d))],
-    ['alloy.verificar', () => comEditor((d) => verificador.verificar(d))],
-    ['alloy.formatar', () => comEditor(formatar)],
-    ['alloy.testar', () => comEditor((d) => rodarNoTerminal(d, ['test']))],
-    ['alloy.complexidade', () => comEditor(mostrarComplexidade)],
-    ['alloy.explicarComplexidade', (a) => explicar(a)],
-    ['alloy.escalaBigO', mostrarEscala],
-    ['alloy.custo', () => anotar(vscode.window.activeTextEditor)],
-    ['alloy.novoProjeto', criarProjeto],
-    ['alloy.repl', abrirRepl],
-    ['alloy.explicarErro', explicarErro],
-    ['alloy.conexoes.adicionar', () => conexoes.adicionar()],
-    ['alloy.conexoes.atualizar', () => conexoes.atualizar()],
-    ['alloy.conexoes.remover', (i: Item) => conexoes.remover(i)],
-    ['alloy.conexoes.testar', (i: Item) => i.conexao && conexoes.testar(i.conexao)],
-    ['alloy.conexoes.inserir', (i: Item) => conexoes.inserirCodigo(i)],
-    ['alloy.cobertura', cmd.cobertura],
-    ['alloy.coberturaMinima', cmd.coberturaMinima],
-    ['alloy.vitrineDev', cmd.vitrineDev],
-    ['alloy.vitrineDoctor', cmd.vitrineDoctor],
-    ['alloy.devops', cmd.devops],
-    ['alloy.devopsDoctor', cmd.devopsDoctor],
-    ['alloy.bigoMedido', medirComplexidade],
-    ['alloy.bigoCurvas', abrirCurvas],
-    ['alloy.menu', abrirMenu],
-    ['alloy.documentacao', () =>
+    ['aft.verTokens', cmd.verTokens],
+    ['aft.verAst', cmd.verAst],
+    ['aft.verEstatisticas', cmd.verEstatisticas],
+    ['aft.perfilar', cmd.perfilar],
+    ['aft.porQue', cmd.porQue],
+    ['aft.lint', cmd.lint],
+    ['aft.corrigir', cmd.corrigir],
+    ['aft.gerarDoc', cmd.gerarDoc],
+    ['aft.crucible', cmd.crucible],
+    ['aft.depurarNoEditor', cmd.depurarNoEditor],
+    ['aft.depurar', cmd.depurar],
+    ['aft.avaliar', cmd.avaliar],
+    ['aft.medirDesempenho', cmd.medirDesempenho],
+    ['aft.observarArquivo', cmd.observarArquivo],
+    ['aft.instalarPacotes', cmd.instalarPacotes],
+    ['aft.acrescentarPacote', cmd.acrescentarPacote],
+    ['aft.procurarPacote', cmd.procurarPacote],
+    ['aft.listarPacotes', cmd.listarPacotes],
+    ['aft.pacotesDesatualizados', cmd.pacotesDesatualizados],
+    ['aft.arvoreDeDependencias', cmd.arvoreDeDependencias],
+    ['aft.infoDoProjeto', cmd.infoDoProjeto],
+    ['aft.limpar', cmd.limpar],
+    ['aft.listarErros', cmd.listarErros],
+    ['aft.rodar', () => comEditor((d) => rodarNoTerminal(d))],
+    ['aft.rodarComTempo', () => comEditor((d) => rodarEMostrarTempo(d))],
+    ['aft.rodarDepurando', () => comEditor((d) => rodarNoTerminal(d, ['--debug']))],
+    ['aft.medirRepetido', () => comEditor((d) => medirRepetido(d))],
+    ['aft.verificar', () => comEditor((d) => verificador.verificar(d))],
+    ['aft.formatar', () => comEditor(formatar)],
+    ['aft.testar', () => comEditor((d) => rodarNoTerminal(d, ['test']))],
+    ['aft.complexidade', () => comEditor(mostrarComplexidade)],
+    ['aft.explicarComplexidade', (a) => explicar(a)],
+    ['aft.escalaBigO', mostrarEscala],
+    ['aft.custo', () => anotar(vscode.window.activeTextEditor)],
+    ['aft.novoProjeto', criarProjeto],
+    ['aft.repl', abrirRepl],
+    ['aft.explicarErro', explicarErro],
+    ['aft.conexoes.adicionar', () => conexoes.adicionar()],
+    ['aft.conexoes.atualizar', () => conexoes.atualizar()],
+    ['aft.conexoes.remover', (i: Item) => conexoes.remover(i)],
+    ['aft.conexoes.testar', (i: Item) => i.conexao && conexoes.testar(i.conexao)],
+    ['aft.conexoes.inserir', (i: Item) => conexoes.inserirCodigo(i)],
+    ['aft.cobertura', cmd.cobertura],
+    ['aft.coberturaMinima', cmd.coberturaMinima],
+    ['aft.vitrineDev', cmd.vitrineDev],
+    ['aft.vitrineDoctor', cmd.vitrineDoctor],
+    ['aft.devops', cmd.devops],
+    ['aft.devopsDoctor', cmd.devopsDoctor],
+    ['aft.bigoMedido', medirComplexidade],
+    ['aft.bigoCurvas', abrirCurvas],
+    ['aft.menu', abrirMenu],
+    ['aft.documentacao', () =>
       vscode.env.openExternal(
-        vscode.Uri.parse('https://alloy-lang.com.br/docs'))],
+        vscode.Uri.parse('https://aft.estevamsouza.com.br/docs'))],
     // ── aprender: o passo seguinte ao hover ──
-    ['alloy.abrirDocDoSimbolo', aprender.abrirDocDoSimbolo],
-    ['alloy.palavrasReservadas', aprender.palavrasReservadas],
-    ['alloy.temaDeCores', aprender.temaDeCores],
-    ['alloy.idioma', aprender.idioma],
+    ['aft.abrirDocDoSimbolo', aprender.abrirDocDoSimbolo],
+    ['aft.palavrasReservadas', aprender.palavrasReservadas],
+    ['aft.temaDeCores', aprender.temaDeCores],
+    ['aft.idioma', aprender.idioma],
     // ── converter de outra linguagem ──
-    ['alloy.converterArquivo', converterArquivo],
-    ['alloy.converterSelecao', converterSelecao],
-    ['alloy.converterPasta', converterPasta],
+    ['aft.converterArquivo', converterArquivo],
+    ['aft.converterSelecao', converterSelecao],
+    ['aft.converterPasta', converterPasta],
     // ── o servidor ──
-    ['alloy.servidorIniciar', servidorIniciar],
-    ['alloy.servidorParar', () => servidorParar()],
-    ['alloy.servidorReiniciar', servidorReiniciar],
-    ['alloy.servidorAbrir', servidorAbrirNavegador],
+    ['aft.servidorIniciar', servidorIniciar],
+    ['aft.servidorParar', () => servidorParar()],
+    ['aft.servidorReiniciar', servidorReiniciar],
+    ['aft.servidorAbrir', servidorAbrirNavegador],
     // ── o que chegou na 1.2.0 ──
-    ['alloy.adotarModulo', completar.adotarModulo],
-    ['alloy.rodarSelecao', av.rodarSelecao],
-    ['alloy.rodarScript', tarefas.rodarScript],
-    ['alloy.testarProjeto', av.testarProjeto],
-    ['alloy.seguranca', seg.segurancaDoArquivo],
-    ['alloy.segurancaProjeto', seg.segurancaDoProjeto],
-    ['alloy.oop', av.metricasOop],
-    ['alloy.oopDiagrama', av.diagramaDeClasses],
-    ['alloy.mudancaQuebra', av.mudancaQuebra],
-    ['alloy.ondeRoda', av.ondeRoda],
-    ['alloy.porDentro', av.porDentro],
-    ['alloy.grafoDeImports', av.grafoDeImports],
-    ['alloy.workspace', av.pacotesDaArvore],
-    ['alloy.gramatica', av.consultarGramatica],
-    ['alloy.telegram', av.telegram],
-    ['alloy.versoes', av.versoes],
-    ['alloy.publicarPacote', av.publicarPacote],
-    ['alloy.porQuePacote', av.porQuePacote],
-    ['alloy.empacotar', av.empacotarPrograma],
-    ['alloy.novidades', av.novidades],
+    ['aft.adotarModulo', completar.adotarModulo],
+    ['aft.rodarSelecao', av.rodarSelecao],
+    ['aft.rodarScript', tarefas.rodarScript],
+    ['aft.testarProjeto', av.testarProjeto],
+    ['aft.seguranca', seg.segurancaDoArquivo],
+    ['aft.segurancaProjeto', seg.segurancaDoProjeto],
+    ['aft.oop', av.metricasOop],
+    ['aft.oopDiagrama', av.diagramaDeClasses],
+    ['aft.mudancaQuebra', av.mudancaQuebra],
+    ['aft.ondeRoda', av.ondeRoda],
+    ['aft.porDentro', av.porDentro],
+    ['aft.grafoDeImports', av.grafoDeImports],
+    ['aft.workspace', av.pacotesDaArvore],
+    ['aft.gramatica', av.consultarGramatica],
+    ['aft.telegram', av.telegram],
+    ['aft.versoes', av.versoes],
+    ['aft.publicarPacote', av.publicarPacote],
+    ['aft.porQuePacote', av.porQuePacote],
+    ['aft.empacotar', av.empacotarPrograma],
+    ['aft.novidades', av.novidades],
   ];
   for (const [nome, fn] of comandos) {
     contexto.subscriptions.push(vscode.commands.registerCommand(nome, fn));
@@ -203,15 +196,15 @@ export function activate(contexto: vscode.ExtensionContext) {
   // ── análise contínua ──
   contexto.subscriptions.push(
     vscode.languages.registerCodeLensProvider(
-      { language: 'alloy' },
+      { language: 'aft' },
       lente,
     ),
-    vscode.languages.registerHoverProvider({ language: 'alloy' }, {
+    vscode.languages.registerHoverProvider({ language: 'aft' }, {
       provideHover: (documento, posicao) => hoverDeComplexidade(documento, posicao),
     }),
-    vscode.window.registerTreeDataProvider('alloyFerramentas',
+    vscode.window.registerTreeDataProvider('aftFerramentas',
                                             new ArvoreDeFerramentas()),
-    vscode.window.registerTreeDataProvider('alloyConexoes', conexoes),
+    vscode.window.registerTreeDataProvider('aftConexoes', conexoes),
 
     vscode.workspace.onDidSaveTextDocument((d) => {
       verificador.agendar(d, 0);
@@ -231,7 +224,7 @@ export function activate(contexto: vscode.ExtensionContext) {
       }
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration('alloy.caminho')) esquecerExecutavel();
+      if (e.affectsConfiguration('aft.caminho')) esquecerExecutavel();
       lente.atualizar();
       void anotar(vscode.window.activeTextEditor);
     }),
@@ -259,17 +252,17 @@ export function deactivate() {
 
 function comEditor(acao: (d: vscode.TextDocument) => any) {
   const editor = vscode.window.activeTextEditor;
-  if (!editor || editor.document.languageId !== 'alloy') {
-    vscode.window.showInformationMessage('Abra um arquivo .al primeiro.');
+  if (!editor || editor.document.languageId !== 'aft') {
+    vscode.window.showInformationMessage('Abra um arquivo .aft primeiro.');
     return;
   }
   return acao(editor.document);
 }
 
 async function avisarSeFaltaOExecutavel() {
-  // Só avisa se houver um .al aberto: quem instalou a extensão e ainda
+  // Só avisa se houver um .aft aberto: quem instalou a extensão e ainda
   // não usou a linguagem não precisa de um popup.
-  if (vscode.window.activeTextEditor?.document.languageId !== 'alloy') return;
+  if (vscode.window.activeTextEditor?.document.languageId !== 'aft') return;
   await exigirExecutavel();
 }
 
@@ -278,14 +271,14 @@ async function formatar(documento: vscode.TextDocument) {
   if (!exe) return;
   await documento.save();
   await rodar(exe, ['fmt', documento.uri.fsPath], 20000, raizDe(documento));
-  vscode.window.setStatusBarMessage('Alloy: formatado', 3000);
+  vscode.window.setStatusBarMessage('Aft: formatado', 3000);
 }
 
 async function abrirRepl() {
   const exe = await exigirExecutavel();
   if (!exe) return;
   const t = vscode.window.createTerminal({
-    name: 'Alloy REPL',
+    name: 'Aft REPL',
     iconPath: new vscode.ThemeIcon('terminal'),
   });
   t.show();
@@ -325,11 +318,11 @@ async function explicarErro() {
 
   const selecionado = editor.document.getText(editor.selection).trim();
   const codigo =
-    /^AL\d{4}$/i.test(selecionado)
+    /^AFT\d{4}$/i.test(selecionado)
       ? selecionado
       : await vscode.window.showInputBox({
           title: 'Código do erro',
-          placeHolder: 'AL0601, ou o nome da classe (KeyError)',
+          placeHolder: 'AFT0601, ou o nome da classe (KeyError)',
         });
   if (!codigo) return;
 
