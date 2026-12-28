@@ -188,11 +188,18 @@ jobs:
           function Versao($exe) { (& $exe --version | Select-Object -First 1) -replace 'Aft v', '' }
           # 1. pip
           python -m venv "$T\venv"; & "$T\venv\Scripts\python.exe" -m pip install -q . ; $aft = "$T\venv\Scripts\aft.exe"
-          & $aft atualizar 1.7.0 --voltar
-          if ($LASTEXITCODE -ne 0) { throw 'pip: falhou' }
-          foreach ($i in 1..60) { if ("$(Get-Content "$HOME\.aft\atualizar.log" -ErrorAction SilentlyContinue)" -match 'instalado|falhou') { break }; Start-Sleep 2 }
-          Get-Content "$HOME\.aft\atualizar.log"
-          if ((Versao $aft) -ne '1.7.0') { throw 'pip: não trocou' }
+          # a versão publicada antes desta; na primeira com o nome Aft não há nenhuma
+          $velha = python -c "import json,urllib.request as u,urllib.error as e
+          try: v=[x for x in json.load(u.urlopen('https://pypi.org/pypi/aft-language/json'))['releases'] if x!='$env:VERSAO']
+          except e.HTTPError: v=[]
+          print(max(v,key=lambda x:[int(n) for n in x.split('.')]) if v else '')"
+          if ($velha) {
+            & $aft atualizar $velha --voltar
+            if ($LASTEXITCODE -ne 0) { throw 'pip: falhou' }
+            foreach ($i in 1..60) { if ("$(Get-Content "$HOME\.aft\atualizar.log" -ErrorAction SilentlyContinue)" -match 'instalado|falhou') { break }; Start-Sleep 2 }
+            Get-Content "$HOME\.aft\atualizar.log"
+            if ((Versao $aft) -ne $velha) { throw 'pip: não trocou' }
+          } else { Write-Host "pip: ainda não há versão anterior no PyPI" }
           # o "site": os mesmos arquivos, com o nome de uma versão futura
           $b = New-Item -ItemType Directory "$T\site\baixar"
           Copy-Item (Get-ChildItem dist/bin/*.zip)[0] "$b\aft-windows-x64.zip"
