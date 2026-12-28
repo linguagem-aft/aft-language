@@ -1,5 +1,12 @@
 # Mudanças
 
+## 2.1.0 (28/12/2026)
+
+- O completar conhece o módulo `Arcane.Saas`, para vender um sistema por assinatura.
+- Os links da ajuda vão para o endereço novo da linguagem, aft-lang.com.br.
+- A linguagem 2.1.0 roda laços e contas em código de máquina. Para atualizar: `aft atualizar` no terminal.
+
+
 ## 2.0.0 (28/12/2026)
 
 A linguagem mudou de nome: esta é a antiga **Alloy Language**, agora

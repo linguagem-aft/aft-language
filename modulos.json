@@ -430,6 +430,11 @@
   "resumo": "A falha como VALOR, e a ausencia com nome: 'ok'/'falha' para quem devolve o erro em vez de levanta-lo, com 'mapear', 'entao', 'recuperar', 'ou' e 'todos' (a primeira falha vence); e 'Talvez' ('algo'/'nada') para onde 'void' e ambiguo — distinguir 'a chave nao esta la' de 'a chave vale void'."
  },
  {
+  "nome": "Arcane.Saas",
+  "apelido": "Saas",
+  "resumo": "O que todo sistema por assinatura precisa: contas com segundo fator, empresas com dados isolados, equipe e papéis, planos com limite, cobrança pela Stripe, fila durável, tarefas com hora, webhooks assinados, chaves de API, auditoria e LGPD."
+ },
+ {
   "nome": "Arcane.Seguranca",
   "apelido": "Seguranca",
   "resumo": "Escape por destino (HTML, atributo, JS, URL, shell, SQL LIKE, CSV, cabeçalho, log), sanitização de HTML por lista de permitidos, política e força de senha com vazamento por k-anonimato, TOTP/HOTP e códigos de recuperação, token e URL assinados com prazo e propósito, varredura de segredos por formato, redação de PII, defesa de SSRF e de travessia de caminho, limitador de taxa, bloqueio progressivo, trilha de auditoria encadeada e dez regras de análise estática."

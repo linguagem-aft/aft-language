@@ -152,7 +152,7 @@ export function activate(contexto: vscode.ExtensionContext) {
     ['aft.menu', abrirMenu],
     ['aft.documentacao', () =>
       vscode.env.openExternal(
-        vscode.Uri.parse('https://aft.estevamsouza.com.br/docs'))],
+        vscode.Uri.parse('https://aft-lang.com.br/docs'))],
     // ── aprender: o passo seguinte ao hover ──
     ['aft.abrirDocDoSimbolo', aprender.abrirDocDoSimbolo],
     ['aft.palavrasReservadas', aprender.palavrasReservadas],

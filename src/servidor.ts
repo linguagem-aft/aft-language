@@ -79,7 +79,7 @@ export async function iniciarServidor(
         'workbench.action.openSettings', 'aft.caminho');
     } else if (escolha === 'Como instalar') {
       vscode.env.openExternal(
-        vscode.Uri.parse('https://aft.estevamsouza.com.br/instalar'));
+        vscode.Uri.parse('https://aft-lang.com.br/instalar'));
     }
     return false;
   }

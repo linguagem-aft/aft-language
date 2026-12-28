@@ -2,7 +2,7 @@
   "name": "aft-language",
   "displayName": "Aft Language",
   "description": "Suporte completo à linguagem Aft (.aft): cores, autocompletar, 177 snippets, erros e riscos sublinhados, depurador, testes, tarefas, Big-O acima de cada ação e 83 comandos.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "publisher": "EstevamSouza",
   "license": "MIT",
   "engines": {
@@ -991,7 +991,7 @@
           {
             "id": "instalar",
             "title": "Instale a linguagem",
-            "description": "A extensão usa o comando `aft`.\n[Como instalar](https://aft.estevamsouza.com.br/docs/instalacao)\n[Informar o caminho](command:workbench.action.openSettings?%22aft.caminho%22)",
+            "description": "A extensão usa o comando `aft`.\n[Como instalar](https://aft-lang.com.br/docs/instalacao)\n[Informar o caminho](command:workbench.action.openSettings?%22aft.caminho%22)",
             "media": {
               "markdown": "guia/instalar.md"
             }

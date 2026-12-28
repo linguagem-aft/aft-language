@@ -165,7 +165,7 @@ export async function explicar(acao: AcaoJson) {
     '| O(n²) | 100 | 1.000.000 | 10¹² |',
     '| O(2ⁿ) | 1.024 | 10³⁰¹ | — |',
     '',
-    '[A referência completa de Big-O](https://aft.estevamsouza.com.br/docs/big-o)',
+    '[A referência completa de Big-O](https://aft-lang.com.br/docs/big-o)',
   );
 
   const doc = await vscode.workspace.openTextDocument({

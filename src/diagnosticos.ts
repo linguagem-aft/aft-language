@@ -138,7 +138,7 @@ export class Verificador {
         diagnostico.code = {
           value: codigo[0],
           target: vscode.Uri.parse(
-            `https://aft.estevamsouza.com.br/docs/erros/${codigo[0].toLowerCase()}`,
+            `https://aft-lang.com.br/docs/erros/${codigo[0].toLowerCase()}`,
           ),
         };
       }
