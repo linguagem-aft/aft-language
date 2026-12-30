@@ -190,7 +190,7 @@ jobs:
           python -m venv "$T\venv"; & "$T\venv\Scripts\python.exe" -m pip install -q . ; $aft = "$T\venv\Scripts\aft.exe"
           # a versão publicada antes desta; na primeira com o nome Aft não há nenhuma
           $velha = python -c "import json,urllib.request as u,urllib.error as e
-          try: v=[x for x in json.load(u.urlopen('https://pypi.org/pypi/aft-language/json'))['releases'] if x!='$env:VERSAO']
+          try: v=[x for x in json.load(u.urlopen('https://pypi.org/pypi/aft-language/json'))['releases'] if x!=__import__('aft').__version__]
           except e.HTTPError: v=[]
           print(max(v,key=lambda x:[int(n) for n in x.split('.')]) if v else '')"
           if ($velha) {
