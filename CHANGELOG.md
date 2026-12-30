@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.5.0
+
+- Acompanha a Aft 2.5.0: `aft guia`, skill para agentes de IA e `aft check --json`.
+
 ## 2.4.0 (30/12/2026)
 
 - Acompanha a linguagem 2.4.0: `Kiln.webhook`, `Kiln.saude` e `Kiln.manutencao`, para o sistema que já está no ar. A extensão em si não muda. Para atualizar a linguagem: `aft atualizar` no terminal.
