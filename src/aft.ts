@@ -17,13 +17,26 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 
 /** Onde o executável mora, na ordem em que vale a pena procurar. */
+/** O editor Batuta traz a Aft pronta: diz onde ela esta em BATUTA_AFT e a guarda em ~/.batuta/aft/<versao>. */
+function daBatuta(casa: string): string[] {
+  if (process.env.BATUTA_AFT) { return [process.env.BATUTA_AFT]; }
+  if (!/batuta/i.test(vscode.env.appName)) { return []; }
+  const base = path.join(casa, '.batuta', 'aft');
+  try {
+    return fs.readdirSync(base).filter((n) => /^\d+\.\d+\.\d+$/.test(n)).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))
+      .map((n) => path.join(base, n, 'aft', process.platform === 'win32' ? 'aft.exe' : 'aft'));
+  } catch {
+    return [];
+  }
+}
+
 function candidatos(): string[] {
   const config = vscode.workspace.getConfiguration('aft');
   const definido = config.get<string>('caminho', '').trim();
   const lista = definido ? [definido] : [];
 
   const casa = process.env.HOME || process.env.USERPROFILE || '';
-  return lista.concat([
+  return lista.concat(daBatuta(casa), [
     'aft',
     path.join(casa, '.aft', 'bin', 'aft'),
     path.join(casa, '.aft', 'Scripts', 'aft.exe'),
