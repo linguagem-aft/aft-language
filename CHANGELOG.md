@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.3.0 (30/12/2026)
+
+- Acompanha a linguagem 2.3.0: `Forge.banco` com réplicas, registros com dono e versão, `aft relatar` e servidor mais leve. Para atualizar a linguagem: `aft atualizar` no terminal.
+
 ## 2.2.0 (28/12/2026)
 
 - Acompanha a linguagem 2.2.0: listas grandes ordenam mais rápido e `AFT_PROCESSOS` usa os outros núcleos da máquina. A extensão em si não muda. Para atualizar a linguagem: `aft atualizar` no terminal.
