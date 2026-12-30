@@ -78,6 +78,8 @@ jobs:
           # não repetia nada, e uma falha de verdade passava por verde.
           python -m pytest tests -q -rfE --tb=short --lf --continue-on-collection-errors > ../suite2.txt 2>&1 || true
           tail -1 ../suite2.txt
+          # Uma queda no meio não escreve lista de falhas, e a comparação daria verde.
+          tail -3 ../suite2.txt | grep -qE '(passed|failed|error|deselected).* in ' || { tail -60 ../suite2.txt; echo '::error::a segunda passada caiu no meio'; exit 1; }
           grep -E '^(FAILED|ERROR) ' ../suite2.txt | sed -E 's/ - .*//; s/^[A-Z]+ //' | sort -u > ../falhas.txt || true
       - name: Os exercícios
         working-directory: fontes
