@@ -202,7 +202,7 @@ export async function telegram(): Promise<void> {
         'minúsculas, números, - e _; começando por letra');
       if (nome) await executar('telegram', ['telegram', 'new', nome], raiz);
     } },
-    t('Conversar aqui', 'simula no terminal, sem token (1.2.0)', ['simular']),
+    t('Conversar aqui', 'simula no terminal, sem token', ['simular']),
     t('Rodar', 'long polling; lê TELEGRAM_TOKEN do ambiente', ['run']),
     t('Por que não responde?', 'pergunta ao próprio Telegram', ['doctor']),
     { label: 'Registrar o webhook…', description: 'o endereço público do bot', fazer: async () => {
@@ -227,11 +227,11 @@ export async function versoes(): Promise<void> {
     { label: 'Atualizar a linguagem', description: 'do jeito que ela foi instalada',
       fazer: () => executar('atualizar', ['atualizar'], raiz) },
     { label: 'Instalar outra ao lado…', description: 'não mexe na atual', fazer: async () => {
-      const n = await perguntar('Qual versão? Vazio pega a mais nova', '1.2.0', /^$|^\d+\.\d+(\.\d+)?$/, 'algo como 1.2.0');
+      const n = await perguntar('Qual versão? Vazio pega a mais nova', '2.6.0', /^$|^\d+\.\d+(\.\d+)?$/, 'algo como 2.6.0');
       if (n !== undefined) await executar('upgrade', n ? ['upgrade', n] : ['upgrade'], raiz);
     } },
     { label: 'Fixar neste projeto…', description: 'grava no aft.toml', fazer: async () => {
-      const n = await perguntar('Versão que este projeto exige', '1.2.0', VERSAO, 'algo como 1.2.0');
+      const n = await perguntar('Versão que este projeto exige', '2.6.0', VERSAO, 'algo como 2.6.0');
       if (n) await executar('use', ['use', n], raiz);
     } },
   ]);
@@ -258,8 +258,8 @@ export async function publicarPacote(): Promise<void> {
         await executar('publish', ['publish', '--remoto', '--github'], raiz);
       }
     } },
-    { label: 'Retirar uma versão…', description: 'continua valendo para quem já fixou (1.2.0)', fazer: async () => {
-      const alvo = await perguntar('Pacote e versão', 'tabela@1.2.0', /^[a-z][\w-]*@\d+\.\d+\.\d+$/, 'no formato pacote@1.2.0');
+    { label: 'Retirar uma versão…', description: 'continua valendo para quem já fixou', fazer: async () => {
+      const alvo = await perguntar('Pacote e versão', 'tabela@1.0.0', /^[a-z][\w-]*@\d+\.\d+\.\d+$/, 'no formato pacote@1.0.0');
       if (!alvo) return;
       const motivo = await perguntar('Motivo, mostrado a quem usa', 'perde linha com aspas', /\S{3,}/, 'escreva o motivo');
       if (motivo && await confirmar(`Retirar ${alvo}?`, `Motivo: ${motivo}`, 'Retirar')) {
@@ -287,14 +287,12 @@ export async function empacotarPrograma(): Promise<void> {
 export async function novidades(): Promise<void> {
   const c = (label: string, description: string, comando: string): Opcao => ({
     label, description, fazer: () => vscode.commands.executeCommand(comando) });
-  await escolher('Novidades da 1.2.0', [
-    c('Adotar um módulo…', 'procure pelo que ele faz', 'aft.adotarModulo'),
-    c('Rodar a seleção', 'só o trecho, com os adopt do arquivo', 'aft.rodarSelecao'),
+  await escolher('Novidades da 2.6.0', [
+    c('O manual, sem sair do editor…', 'por assunto ou por módulo', 'aft.guia'),
+    c('Exercícios…', 'abre um pronto para resolver', 'aft.exercicios'),
+    c('Praticar no navegador', 'a IDE da Aft, sem instalar nada', 'aft.abrirIde'),
+    c('Ensinar a Aft ao agente de IA', 'escreve a skill e o AGENTS.md no projeto', 'aft.ensinarAgente'),
     c('Segurança do projeto', 'segredos e padrões arriscados', 'aft.segurancaProjeto'),
-    c('Esta mudança quebra quem usa?', 'compara com o último commit', 'aft.mudancaQuebra'),
     c('Testes do projeto…', 'paralelo, falhas, lentos, cobertura', 'aft.testarProjeto'),
-    c('Métricas de objetos', 'cheiros de SOLID', 'aft.oop'),
-    c('Bot de Telegram…', 'criar, simular, rodar', 'aft.telegram'),
-    c('Como se escreve?', 'a gramática, com exemplos', 'aft.gramatica'),
   ]);
 }

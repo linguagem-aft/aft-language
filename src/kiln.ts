@@ -25,10 +25,11 @@
  */
 
 import * as fs from 'fs';
+import * as net from 'net';
 import * as path from 'path';
 import * as vscode from 'vscode';
 
-import { exigirExecutavel, projetoDe, raizDe } from './aft';
+import { ambienteExtra, confiavel, exigirExecutavel, projetoDe, raizDe } from './aft';
 
 /** Os nomes que um arquivo de entrada costuma ter. */
 const CANDIDATOS = ['main.aft', 'app.aft', 'servidor.aft', 'server.aft',
@@ -48,7 +49,12 @@ export function prepararIndicador(contexto: vscode.ExtensionContext) {
   indicador = vscode.window.createStatusBarItem(
     vscode.StatusBarAlignment.Left, 96);
   indicador.command = 'aft.servidorParar';
-  contexto.subscriptions.push(indicador);
+  contexto.subscriptions.push(indicador,
+    // Fechar o terminal na lixeira também é parar o servidor.
+    vscode.window.onDidCloseTerminal((t) => {
+      for (const [raiz, s] of emPe) if (s.terminal === t) emPe.delete(raiz);
+      atualizarIndicador();
+    }));
   atualizarIndicador();
 }
 
@@ -89,7 +95,7 @@ function descobrirEntrada(raiz: string): string | null {
   const aberto = vscode.window.activeTextEditor?.document;
   if (aberto?.languageId === 'aft' && !aberto.isUntitled) {
     const texto = aberto.getText();
-    if (/\bignite\b|\bV\.rodar\b|\bVitrine\.rodar\b/.test(texto)) {
+    if (/^\s*ignite\b|\.(?:start|listen|rodar|subir|servir)\(/m.test(texto)) {
       return aberto.uri.fsPath;
     }
   }
@@ -112,6 +118,52 @@ function ehVitrine(arquivo: string): boolean {
   }
 }
 
+/**
+ * A porta que o código pede, lida do próprio arquivo.
+ *
+ * O navegador abria sempre a porta da configuração (8000), e os modelos
+ * sobem na 8080: a primeira experiência era uma página de erro.
+ */
+export function portaDoCodigo(texto: string): number | undefined {
+  const limpo = texto.replace(/\/\/.*$/gm, '');
+  const m = /^\s*ignite\b.*\bon\s+(\d{2,5})\b/m.exec(limpo)
+    ?? /\bporta?\s*:=\s*(\d{2,5})\b/.exec(limpo)
+    ?? /\bport[a]?\s*:=.*\botherwise\s+(\d{2,5})\b/.exec(limpo)
+    ?? /\bserver\s+\w+\s+on\s+(\d{2,5})\b/.exec(limpo);
+  return m ? Number(m[1]) : undefined;
+}
+
+function portaDe(arquivo: string): number | undefined {
+  const pasta = path.dirname(arquivo);
+  const vizinhos = [arquivo, ...['app.aft', 'servidor.aft', 'server.aft'].map((n) => path.join(pasta, n))];
+  for (const f of vizinhos) {
+    try {
+      const p = portaDoCodigo(fs.readFileSync(f, 'utf8'));
+      if (p) return p;
+    } catch {
+      /* o vizinho não existe */
+    }
+  }
+  return undefined;
+}
+
+/** Espera a porta atender. Devolve false se o prazo acabar ou o servidor cair. */
+async function esperarPorta(porta: number, host: string, vivo: () => boolean): Promise<boolean> {
+  const fim = Date.now() + 20000;
+  while (Date.now() < fim && vivo()) {
+    const abriu = await new Promise<boolean>((r) => {
+      const s = net.connect({ port: porta, host, timeout: 800 });
+      const sair = (v: boolean) => { s.destroy(); r(v); };
+      s.once('connect', () => sair(true));
+      s.once('error', () => sair(false));
+      s.once('timeout', () => sair(false));
+    });
+    if (abriu) return true;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return false;
+}
+
 function configuracao() {
   const config = vscode.workspace.getConfiguration('aft');
   return {
@@ -122,6 +174,7 @@ function configuracao() {
 }
 
 export async function servidorIniciar() {
+  if (!confiavel()) return;
   const exe = await exigirExecutavel();
   if (!exe) return;
 
@@ -152,31 +205,36 @@ export async function servidorIniciar() {
 
   if (documento?.isDirty) await documento.save();
 
-  const { porta, host, abrirNavegador } = configuracao();
+  const { porta: portaPadrao, host, abrirNavegador } = configuracao();
   const vitrine = ehVitrine(arquivo);
+  // A Vitrine recebe a porta por opção; o Kiln usa a que o código diz.
+  const porta = vitrine ? portaPadrao : (portaDe(arquivo) ?? portaPadrao);
   const relativo = path.relative(raiz, arquivo) || arquivo;
 
   const terminal = vscode.window.createTerminal({
     name: `Aft — servidor (${path.basename(arquivo)})`,
     iconPath: new vscode.ThemeIcon('radio-tower'),
+    // O processo direto, sem shell no meio: o nome da pasta não é comando.
+    shellPath: exe,
+    shellArgs: vitrine
+      ? ['vitrine', 'run', relativo, `--porta=${porta}`, `--host=${host}`]
+      : ['run', relativo],
+    cwd: raiz,
+    env: ambienteExtra(),
   });
   terminal.show(true);
-  terminal.sendText(`cd "${raiz}"`, true);
-  terminal.sendText(
-    vitrine
-      ? `"${exe}" vitrine run "${relativo}" --porta=${porta} --host=${host}`
-      : `"${exe}" run "${relativo}"`,
-    true);
 
   emPe.set(raiz, { terminal, arquivo, porta, vitrine });
   atualizarIndicador();
 
   if (abrirNavegador) {
-    // O servidor leva um instante para atender; abrir na mesma hora
-    // mostra "não foi possível conectar" e ensina que está quebrado.
-    await new Promise((r) => setTimeout(r, 1200));
-    await vscode.env.openExternal(
-      vscode.Uri.parse(`http://${host === '0.0.0.0' ? 'localhost' : host}:${porta}`));
+    const alvo = host === '0.0.0.0' ? '127.0.0.1' : host;
+    if (await esperarPorta(porta, alvo, () => emPe.get(raiz)?.terminal === terminal)) {
+      await vscode.env.openExternal(vscode.Uri.parse(`http://${alvo}:${porta}`));
+    } else if (emPe.get(raiz)?.terminal === terminal) {
+      vscode.window.showWarningMessage(
+        `O servidor não atendeu na porta ${porta}. A mensagem está no terminal.`);
+    }
   }
 }
 

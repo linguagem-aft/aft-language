@@ -16,7 +16,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 
-/** Onde o executável mora, na ordem em que vale a pena procurar. */
 /** O editor Batuta traz a Aft pronta: diz onde ela esta em BATUTA_AFT e a guarda em ~/.batuta/aft/<versao>. */
 function daBatuta(casa: string): string[] {
   if (process.env.BATUTA_AFT) { return [process.env.BATUTA_AFT]; }
@@ -30,14 +29,37 @@ function daBatuta(casa: string): string[] {
   }
 }
 
+/**
+ * Um nome solto vira caminho completo, lendo o PATH aqui.
+ *
+ * No Windows, chamar 'aft' solto procura primeiro na pasta de trabalho, e
+ * a pasta de trabalho é a do projeto aberto: um 'aft.exe' que viesse
+ * dentro de um repositório baixado rodaria no lugar do verdadeiro.
+ */
+function noPath(nome: string): string[] {
+  const sufixos = process.platform === 'win32' ? ['.exe', '.cmd', '.bat'] : [''];
+  const achados: string[] = [];
+  for (const pasta of (process.env.PATH ?? '').split(path.delimiter)) {
+    if (!path.isAbsolute(pasta)) continue;
+    for (const s of sufixos) {
+      const alvo = path.join(pasta, nome + s);
+      if (fs.existsSync(alvo)) achados.push(alvo);
+    }
+  }
+  return achados;
+}
+
+/** Onde o executável mora, na ordem em que vale a pena procurar. */
 function candidatos(): string[] {
   const config = vscode.workspace.getConfiguration('aft');
   const definido = config.get<string>('caminho', '').trim();
-  const lista = definido ? [definido] : [];
+  const lista = !definido ? []
+    : path.isAbsolute(definido) ? [definido]
+      : /^[\w.-]+$/.test(definido) ? noPath(definido) : [];
 
   const casa = process.env.HOME || process.env.USERPROFILE || '';
   return lista.concat(daBatuta(casa), [
-    'aft',
+    ...noPath('aft'),
     path.join(casa, '.aft', 'bin', 'aft'),
     path.join(casa, '.aft', 'Scripts', 'aft.exe'),
     '/usr/local/bin/aft',
@@ -58,7 +80,8 @@ export async function executavel(): Promise<string | null> {
 
   for (const alvo of candidatos()) {
     try {
-      await rodar(alvo, ['--version'], 4000);
+      const { codigo } = await rodar(alvo, ['--version'], 8000);
+      if (codigo !== 0) continue;
       achado = alvo;
       return alvo;
     } catch {
@@ -93,24 +116,53 @@ function ambiente(): NodeJS.ProcessEnv {
   return { ...process.env, ...ambienteExtra() };
 }
 
+/** O que só LÊ o código. O resto executa, e pede uma pasta liberada. */
+const SO_LEITURA = new Set(['--version', 'version', 'help', 'check', 'lint', 'fmt', 'guia',
+  'palavras', 'explain', 'erros', 'idioma', 'gramatica', 'tokens', 'ast', 'custo', 'big-o',
+  'oop', 'deps', 'stats', 'info', 'list', 'tree', 'seguranca', 'converter', 'search', 'praticar']);
+
+export function soLeitura(args: string[]): boolean {
+  return SO_LEITURA.has(args[0]) && !args.includes('--medir') && !args.includes('--conferir');
+}
+
+/** Num projeto que a pessoa ainda não liberou, nada dele é executado. */
+export function confiavel(): boolean {
+  if (vscode.workspace.isTrusted) return true;
+  void vscode.window.showWarningMessage(
+    'Aft: esta pasta está no modo restrito. Libere-a para executar o código dela.',
+    'Gerenciar confiança').then((e) => {
+    if (e) void vscode.commands.executeCommand('workbench.trust.manage');
+  });
+  return false;
+}
+
 /** Roda um comando e devolve a saída. Rejeita se o processo falhar. */
 export function rodar(
   comando: string,
   args: string[],
   prazo = 20000,
   cwd?: string,
+  extra: Record<string, string> = {},
 ): Promise<{ saida: string; erro: string; codigo: number }> {
+  if (!soLeitura(args) && !confiavel()) {
+    return Promise.reject(new Error('a pasta está no modo restrito'));
+  }
   return new Promise((resolver, rejeitar) => {
     execFile(
       comando,
       args,
-      { timeout: prazo, cwd, maxBuffer: 12 * 1024 * 1024, env: ambiente() },
+      { timeout: prazo, cwd, maxBuffer: 12 * 1024 * 1024, env: { ...ambiente(), ...extra } },
       (falha, saida, erro) => {
-        const codigo = falha ? ((falha as any).code ?? 1) : 0;
+        // 'code' é NÚMERO quando o programa saiu, e TEXTO quando ele nem
+        // rodou (ENOENT, EACCES) ou falou demais (MAXBUFFER). Tratar os
+        // dois igual fazia "não existe" parecer "respondeu", e o primeiro
+        // candidato da lista era dado como achado.
+        const cru = (falha as any)?.code;
+        const codigo = typeof cru === 'number' ? cru : 0;
         // Código de saída ≠ 0 NÃO é motivo para rejeitar: `check` sai
         // com 1 quando acha erro, e é justamente essa saída que
         // queremos ler.
-        if (falha && (falha as any).code === undefined) {
+        if (falha && typeof cru !== 'number') {
           rejeitar(falha);
           return;
         }

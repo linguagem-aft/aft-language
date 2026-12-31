@@ -220,29 +220,29 @@ export async function procurarPacote(): Promise<void> {
 }
 
 export async function listarPacotes(): Promise<void> {
-  const raiz = vscode.workspace.workspaceFolders?.[0].uri.fsPath;
+  const raiz = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
   await mostrar(['list'], 'pacotes instalados', 'plaintext', raiz);
 }
 
 export async function pacotesDesatualizados(): Promise<void> {
-  const raiz = vscode.workspace.workspaceFolders?.[0].uri.fsPath;
+  const raiz = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
   await mostrar(['outdated'], 'pacotes desatualizados', 'plaintext', raiz);
 }
 
 export async function arvoreDeDependencias(): Promise<void> {
-  const raiz = vscode.workspace.workspaceFolders?.[0].uri.fsPath;
+  const raiz = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
   await mostrar(['tree'], 'árvore de dependências', 'plaintext', raiz);
 }
 
 // ── projeto ────────────────────────────────────────────────
 
 export async function infoDoProjeto(): Promise<void> {
-  const raiz = vscode.workspace.workspaceFolders?.[0].uri.fsPath;
+  const raiz = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
   await mostrar(['info'], 'o manifesto', 'plaintext', raiz);
 }
 
 export async function limpar(): Promise<void> {
-  const raiz = vscode.workspace.workspaceFolders?.[0].uri.fsPath;
+  const raiz = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
   const escolha = await vscode.window.showWarningMessage(
     'Apagar caches e artefatos de build?', { modal: true }, 'Apagar');
   if (escolha !== 'Apagar') return;
@@ -344,7 +344,7 @@ const ARTEFATOS: { rotulo: string; sub: string; detalhe: string }[] = [
   { rotulo: 'Docker', sub: 'docker',
     detalhe: 'Dockerfile, .dockerignore, compose' },
   { rotulo: 'Vercel', sub: 'vercel',
-    detalhe: 'o site do Kiln sem servidor (1.2.0)' },
+    detalhe: 'o site do Kiln sem servidor' },
   { rotulo: 'CI (GitHub Actions)', sub: 'ci',
     detalhe: '.github/workflows/ci.yml' },
   { rotulo: 'Kubernetes', sub: 'k8s',

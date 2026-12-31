@@ -1,8 +1,8 @@
 {
   "name": "aft-language",
   "displayName": "Aft Language",
-  "description": "Suporte completo à linguagem Aft (.aft): cores, autocompletar, 177 snippets, erros e riscos sublinhados, depurador, testes, tarefas, Big-O acima de cada ação e 83 comandos.",
-  "version": "2.5.0",
+  "description": "Suporte completo à linguagem Aft (.aft): cores, autocompletar, 177 snippets, erros e riscos sublinhados, depurador, testes, tarefas, Big-O acima de cada ação e 88 comandos.",
+  "version": "2.6.0",
   "publisher": "EstevamSouza",
   "license": "MIT",
   "engines": {
@@ -556,9 +556,39 @@
       },
       {
         "command": "aft.novidades",
-        "title": "Novidades da 1.2.0",
+        "title": "Novidades da 2.6.0",
         "category": "Aft",
         "icon": "$(sparkle)"
+      },
+      {
+        "command": "aft.guia",
+        "title": "O manual, por assunto ou módulo…",
+        "category": "Aft",
+        "icon": "$(book)"
+      },
+      {
+        "command": "aft.exercicios",
+        "title": "Exercícios…",
+        "category": "Aft",
+        "icon": "$(mortar-board)"
+      },
+      {
+        "command": "aft.conferirExercicio",
+        "title": "Conferir o exercício",
+        "category": "Aft",
+        "icon": "$(check)"
+      },
+      {
+        "command": "aft.abrirIde",
+        "title": "Praticar na IDE do navegador",
+        "category": "Aft",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "aft.ensinarAgente",
+        "title": "Ensinar o Aft ao agente de IA deste projeto",
+        "category": "Aft",
+        "icon": "$(hubot)"
       }
     ],
     "menus": {
@@ -733,7 +763,8 @@
         "aft.caminho": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Caminho do executável `aft`. Vazio procura no PATH e em `~/.aft/bin`."
+          "markdownDescription": "Caminho do executável `aft`. Vazio procura no PATH e em `~/.aft/bin`.",
+          "scope": "machine"
         },
         "aft.verificar": {
           "type": "boolean",
@@ -776,7 +807,8 @@
         "aft.servidor.log": {
           "type": "string",
           "default": "",
-          "description": "Caminho de um arquivo onde o servidor grava o que acontece. Vazio = não grava."
+          "description": "Caminho de um arquivo onde o servidor grava o que acontece. Vazio = não grava.",
+          "scope": "machine"
         },
         "aft.barra.principal": {
           "type": "boolean",
@@ -808,11 +840,13 @@
           "enum": [
             "automatico",
             "pt",
+            "es",
             "en"
           ],
           "enumDescriptions": [
             "deixa o Aft decidir (português, hoje)",
             "português",
+            "espanhol",
             "inglês — o texto original, que é o que aparece nas buscas"
           ],
           "default": "automatico",
@@ -821,12 +855,13 @@
         "aft.servidor.porta": {
           "type": "number",
           "default": 8000,
-          "description": "A porta em que o servidor sobe."
+          "description": "A porta em que o servidor sobe, quando o código não diz outra."
         },
         "aft.servidor.host": {
           "type": "string",
           "default": "127.0.0.1",
-          "description": "O endereço em que o servidor escuta. Dentro de um container use 0.0.0.0 — o padrão responde só a si mesmo, e o log diz 'no ar' enquanto o navegador não recebe nada."
+          "description": "O endereço em que o servidor escuta. Dentro de um container use 0.0.0.0 — o padrão responde só a si mesmo, e o log diz 'no ar' enquanto o navegador não recebe nada.",
+          "scope": "machine-overridable"
         },
         "aft.servidor.abrirNavegador": {
           "type": "boolean",
@@ -1005,6 +1040,14 @@
             }
           },
           {
+            "id": "praticar",
+            "title": "Pratique com correção",
+            "description": "178 exercícios que viajam com a linguagem.\n[Escolher um](command:aft.exercicios)\n[Praticar no navegador](command:aft.abrirIde)",
+            "media": {
+              "markdown": "guia/praticar.md"
+            }
+          },
+          {
             "id": "rodar",
             "title": "Rode e meça",
             "description": "`Ctrl+F5` roda; com `Shift`, mede o tempo.\n[Rodar](command:aft.rodar)",
@@ -1042,8 +1085,7 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "empacotar": "npx @vscode/vsce package",
-    "verificar": "node scripts/verificar.mjs"
+    "empacotar": "npx @vscode/vsce package"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
@@ -1052,6 +1094,21 @@
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Num projeto que você ainda não liberou, a extensão só colore e completa: nada do projeto é executado.",
+      "restrictedConfigurations": [
+        "aft.caminho",
+        "aft.servidor.log",
+        "aft.servidor.host"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "A linguagem roda no seu computador e precisa de arquivos no disco."
+    }
   },
   "bugs": {
     "url": "https://github.com/estevam5s/aft-language/issues"

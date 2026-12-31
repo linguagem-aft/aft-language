@@ -23,7 +23,7 @@
 
 import * as vscode from 'vscode';
 
-import { executavel } from './aft';
+import { ambienteExtra, executavel } from './aft';
 
 /**
  * O cliente é carregado sob demanda, e a falta dele não é fatal.
@@ -90,9 +90,10 @@ export async function iniciarServidor(
     argumentos.push(`--log=${registro}`);
   }
 
+  const options = { env: { ...process.env, ...ambienteExtra() } };
   const servidor = {
-    run: { command: binario, args: argumentos, transport: lib.TransportKind.stdio },
-    debug: { command: binario, args: argumentos, transport: lib.TransportKind.stdio },
+    run: { command: binario, args: argumentos, transport: lib.TransportKind.stdio, options },
+    debug: { command: binario, args: argumentos, transport: lib.TransportKind.stdio, options },
   };
 
   const opcoes = {

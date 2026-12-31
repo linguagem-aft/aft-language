@@ -24,14 +24,42 @@ export interface Conexao {
 const CHAVE = 'aft.conexoes';
 const MARCA_SENHA = '***';
 
+/**
+ * As três partes de 'esquema://usuario:senha@resto'.
+ *
+ * O corte é no ÚLTIMO '@' antes da barra: senha com '@' é comum, e cortar
+ * no primeiro deixava metade dela salva em claro. O usuário pode faltar,
+ * que é a forma do Redis (redis://:senha@host).
+ */
+function partir(url: string): { antes: string; senha: string; depois: string } | null {
+  const m = /^([a-z][a-z0-9+.-]*:\/\/[^:@/]*):(.+)$/i.exec(url);
+  if (!m) return null;
+  const barra = m[2].search(/[/?#]/);
+  let fim = m[2].lastIndexOf('@', barra < 0 ? undefined : barra);
+  // Senha com barra sem escapar: vale o último '@' do texto.
+  if (fim < 0) fim = m[2].lastIndexOf('@');
+  if (fim < 1) return null;
+  return { antes: m[1], senha: m[2].slice(0, fim), depois: m[2].slice(fim) };
+}
+
 /** Troca a senha da URL pelo marcador, para o que é salvo não vazá-la. */
-function semSenha(url: string): string {
-  return url.replace(/:\/\/([^:@/]+):([^@]+)@/, `://$1:${MARCA_SENHA}@`);
+export function semSenha(url: string): string {
+  const p = partir(url);
+  return p ? `${p.antes}:${MARCA_SENHA}${p.depois}` : url;
 }
 
 function temMarca(url: string): boolean {
-  return url.includes(`:${MARCA_SENHA}@`);
+  return partir(url)?.senha === MARCA_SENHA;
 }
+
+/**
+ * A URL chega ao programa pelo AMBIENTE do processo, e nunca pelo texto
+ * dele: o argumento de um processo aparece para qualquer usuário da
+ * máquina no 'ps', com a senha dentro.
+ */
+const VARIAVEL = 'AFT_CONEXAO_DO_EDITOR';
+const ABRIR = ['adopt Forge', 'adopt Arcane.OS as OS',
+  `db := Forge.conectar(OS.get_env("${VARIAVEL}"))`];
 
 export class ArvoreDeConexoes implements vscode.TreeDataProvider<Item> {
   private mudou = new vscode.EventEmitter<Item | undefined>();
@@ -85,14 +113,14 @@ export class ArvoreDeConexoes implements vscode.TreeDataProvider<Item> {
     // própria linguagem aqui é o que garante que o painel e o código
     // vejam o mesmo banco.
     const programa = [
-      'adopt Forge',
-      `db := Forge.conectar("${url.replace(/"/g, '\\"')}")`,
+      ...ABRIR,
       'cycle t in Forge.tabelas(db):',
       '    out t',
     ].join('\n');
 
     try {
-      const { saida, codigo } = await rodar(exe, ['eval', programa], 20000);
+      const { saida, codigo } = await rodar(exe, ['eval', programa], 20000,
+            undefined, { [VARIAVEL]: url });
       if (codigo !== 0) {
         const erro = new Item('não conectou', vscode.TreeItemCollapsibleState.None);
         erro.iconPath = new vscode.ThemeIcon('error');
@@ -120,13 +148,18 @@ export class ArvoreDeConexoes implements vscode.TreeDataProvider<Item> {
     if (!temMarca(conexao.url)) return conexao.url;
     const senha = await this.contexto.secrets.get(`${CHAVE}:${conexao.nome}`);
     if (!senha) return conexao.url;
-    return conexao.url.replace(`:${MARCA_SENHA}@`, `:${senha}@`);
+    const p = partir(conexao.url)!;
+    return `${p.antes}:${senha}${p.depois}`;
   }
 
   async adicionar() {
     const nome = await vscode.window.showInputBox({
       title: 'Nome da conexão',
       placeHolder: 'produção, local, staging…',
+      // O nome é a chave da senha no cofre: repetir trocaria a senha da
+      // conexão que já existe.
+      validateInput: (v) => this.contexto.globalState.get<Conexao[]>(CHAVE, [])
+        .some((c) => c.nome === v.trim()) ? 'já existe uma conexão com este nome' : null,
     });
     if (!nome) return;
 
@@ -143,7 +176,7 @@ export class ArvoreDeConexoes implements vscode.TreeDataProvider<Item> {
 
     // Separa a senha ANTES de guardar: o globalState vai para disco em
     // texto claro.
-    const senha = /:\/\/[^:@/]+:([^@]+)@/.exec(url)?.[1];
+    const senha = partir(url)?.senha;
     if (senha) {
       await this.contexto.secrets.store(`${CHAVE}:${nome}`, senha);
     }
@@ -172,8 +205,7 @@ export class ArvoreDeConexoes implements vscode.TreeDataProvider<Item> {
 
     const url = await this.urlCompleta(conexao);
     const programa = [
-      'adopt Forge',
-      `db := Forge.conectar("${url.replace(/"/g, '\\"')}")`,
+      ...ABRIR,
       'out "ok", Forge.versao(db)',
     ].join('\n');
 
@@ -181,7 +213,8 @@ export class ArvoreDeConexoes implements vscode.TreeDataProvider<Item> {
       { location: vscode.ProgressLocation.Notification, title: `Testando ${conexao.nome}…` },
       async () => {
         try {
-          const { saida, erro, codigo } = await rodar(exe, ['eval', programa], 20000);
+          const { saida, erro, codigo } = await rodar(exe, ['eval', programa], 20000,
+            undefined, { [VARIAVEL]: url });
           if (codigo === 0) {
             vscode.window.showInformationMessage(
               `${conexao.nome}: ${saida.trim() || 'conectou'}`,
@@ -207,14 +240,12 @@ export class ArvoreDeConexoes implements vscode.TreeDataProvider<Item> {
 
     const linhas = item.tabela
       ? [
-          `linhas := Forge.de(db, "${item.tabela}")`,
-          `    .limite(20)`,
-          `    .buscar()`,
+          `linhas := Forge.consultar(db, "select * from ${item.tabela} limit 20")`,
         ]
       : [
           `adopt Forge`,
           ``,
-          `db := Forge.conectar(ambiente("DATABASE_URL"))`,
+          `db := Forge.de_ambiente()    // lê DATABASE_URL`,
         ];
 
     await editor.edit((edicao) => {

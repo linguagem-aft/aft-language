@@ -1,5 +1,35 @@
 # Mudanças
 
+## 2.6.0 (30/12/2026)
+
+**Praticar**
+
+- **Aft: Exercícios** abre um dos 178 exercícios da linguagem, e o botão
+  **Conferir**, no topo do arquivo, roda a correção na hora.
+- **Aft: O manual** mostra a documentação ao lado do código, por assunto ou módulo.
+- **Aft: Praticar na IDE do navegador** e **Aft: Ensinar o Aft ao agente de IA**.
+
+**Corrigido**
+
+- A tela de Testes ignorava as ações `test_…`, que é como os modelos do
+  `aft new` escrevem os testes. O resultado de cada um agora vem do relatório do
+  corredor, e não do texto da saída.
+- O mesmo erro podia aparecer duas vezes, uma delas em inglês.
+- Um executável que não existe, ou sem permissão, era tratado como resposta.
+- O servidor do Kiln abria o navegador na porta 8080 mesmo com outra no código.
+- Testar uma conexão com senha que tem `@` ou `:` falhava.
+
+**Segurança**
+
+- Num projeto que você não liberou, a extensão colore, completa e aponta erros,
+  e não executa nada dele.
+- O caminho do executável e o do arquivo de log não podem mais vir da pasta.
+- Rodar um arquivo não passa mais pelo shell: um nome com `$(…)` não é comando.
+- A senha de uma conexão não aparece mais na linha de comando do processo.
+
+**Do servidor de linguagem**, com o Aft 2.6: recolher blocos, procurar um nome
+no projeto inteiro e o nome do parâmetro ao lado do valor.
+
 ## 2.5.0
 
 - Acompanha a Aft 2.5.0: `aft guia`, skill para agentes de IA e `aft check --json`.

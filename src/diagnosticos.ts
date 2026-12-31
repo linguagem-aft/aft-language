@@ -85,6 +85,9 @@ export class Verificador {
         20000,
         raizDe(documento),
       );
+      // O servidor pode ter assumido enquanto o 'check' rodava: publicar
+      // agora deixaria o mesmo erro duas vezes na tela, sem quem o tire.
+      if (!this.ligado) return;
       this.colecao.set(documento.uri, this.interpretar(saida + '\n' + erro, documento));
     } catch {
       this.colecao.delete(documento.uri);
@@ -133,7 +136,7 @@ export class Verificador {
       }
 
       // O código AFT é o que liga o erro ao `aft explain`.
-      const codigo = /\bDF\d{4}\b/.exec(mensagem);
+      const codigo = /\bAFT\d{4}\b/.exec(mensagem);
       if (codigo) {
         diagnostico.code = {
           value: codigo[0],

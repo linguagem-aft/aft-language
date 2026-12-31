@@ -8,30 +8,14 @@
  *   medido     captura tudo e cronometra. É o que se quer ao comparar
  *              duas versões do mesmo algoritmo.
  *
- * O terminal é reaproveitado entre execuções: abrir um novo a cada F5
- * enche a lista de terminais em cinco minutos.
+ * No terminal ele roda como tarefa, sem passar pelo shell: um arquivo
+ * chamado '$(algo).aft' é só um nome feio, e não um comando.
  */
 
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { exigirExecutavel, projetoDe, raizDe, rodar } from './aft';
-
-let terminal: vscode.Terminal | undefined;
-
-function obterTerminal(): vscode.Terminal {
-  if (!terminal || terminal.exitStatus !== undefined) {
-    terminal = vscode.window.createTerminal({
-      name: 'Aft',
-      iconPath: new vscode.ThemeIcon('flame'),
-    });
-  }
-  return terminal;
-}
-
-export function fecharTerminal() {
-  terminal?.dispose();
-  terminal = undefined;
-}
+import { executar } from './tarefas';
 
 /** Salva o arquivo antes de rodar. Rodar a versão antiga confunde. */
 async function garantirSalvo(documento: vscode.TextDocument): Promise<boolean> {
@@ -43,21 +27,10 @@ export async function rodarNoTerminal(
   documento: vscode.TextDocument,
   extras: string[] = [],
 ) {
-  const exe = await exigirExecutavel();
-  if (!exe) return;
   if (!(await garantirSalvo(documento))) return;
-
-  const t = obterTerminal();
-  t.show(true);
-
   const cwd = projetoDe(documento.uri.fsPath) ?? raizDe(documento);
   const arquivo = path.relative(cwd, documento.uri.fsPath) || documento.uri.fsPath;
-
-  // Aspas em volta do caminho: uma pasta com espaço no nome quebra a
-  // linha de comando, e "Meus Documentos" é comum no Windows.
-  const partes = [exe, ...extras, `"${arquivo}"`];
-  t.sendText(`cd "${cwd}"`, true);
-  t.sendText(partes.join(' '), true);
+  await executar(path.basename(arquivo), [...(extras.length ? extras : ['run']), arquivo], cwd);
 }
 
 export interface Medida {

@@ -206,6 +206,7 @@ function escapar(s: string): string {
  *  é a marca de extensão que não se importou. */
 function esqueleto(conteudo: string): string {
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <style>
   body { font-family: var(--vscode-font-family); padding: 18px 22px;
          color: var(--vscode-foreground); font-size: 13px; line-height: 1.6; }

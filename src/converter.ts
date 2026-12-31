@@ -24,6 +24,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 
 import { exigirExecutavel, projetoDe, raizDe, rodar } from './aft';
+import { executar } from './tarefas';
 
 /** O que o conversor sabe ler. Fora disto, ele nem é oferecido. */
 const CONVERSIVEIS = new Set([
@@ -192,9 +193,6 @@ export async function converterSelecao() {
  * abrir cinquenta abas.
  */
 export async function converterPasta() {
-  const exe = await exigirExecutavel();
-  if (!exe) return;
-
   const escolhida = await vscode.window.showOpenDialog({
     canSelectFiles: false,
     canSelectFolders: true,
@@ -202,10 +200,6 @@ export async function converterPasta() {
   });
   if (!escolhida?.length) return;
 
-  const terminal = vscode.window.createTerminal({
-    name: 'Aft — converter',
-    iconPath: new vscode.ThemeIcon('arrow-swap'),
-  });
-  terminal.show(true);
-  terminal.sendText(`"${exe}" converter "${escolhida[0].fsPath}"`, true);
+  const pasta = escolhida[0].fsPath;
+  await executar(`converter ${path.basename(pasta)}`, ['converter', pasta], pasta);
 }

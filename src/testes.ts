@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 
@@ -27,6 +29,8 @@ import { exigirExecutavel, projetoDe, raizDe, rodar } from './aft';
 
 const CRUCIBLE = /^\s*crucible\s+"([^"]+)"\s*:/;
 const TRIAL = /^\s*trial\s+"([^"]+)"/;
+/** A outra forma de escrever teste, e a que os modelos do 'aft new' usam. */
+const ACAO = /^(?:async\s+)?action\s+(test_\w+)\s*\(/;
 
 export function registrar(
   contexto: vscode.ExtensionContext,
@@ -106,6 +110,14 @@ async function lerArquivo(painel: vscode.TestController, uri: vscode.Uri) {
       arquivo.children.add(suite);
       continue;
     }
+    const daAcao = linhas[i].match(ACAO);
+    if (daAcao) {
+      const item = painel.createTestItem(
+        `${uri.toString()}::${daAcao[1]}`, daAcao[1], uri);
+      item.range = new vscode.Range(i, 0, i, linhas[i].length);
+      arquivo.children.add(item);
+      continue;
+    }
     const doTrial = linhas[i].match(TRIAL);
     if (doTrial) {
       const item = painel.createTestItem(
@@ -155,6 +167,8 @@ async function executar(
 
   let passaram = 0;
   let total = 0;
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'aft-testes-'));
+  const relatorio = path.join(pasta, 'r.xml');
 
   for (const [arquivo, itens] of porArquivo) {
     if (cancelar.isCancellationRequested) break;
@@ -165,8 +179,10 @@ async function executar(
     const comeco = Date.now();
     let saida = '';
     let codigo = 0;
+    fs.rmSync(relatorio, { force: true });
     try {
-      const r = await rodar(executavelAft, ['test', arquivo, '-v'], 120000, raiz);
+      const r = await rodar(executavelAft,
+        ['test', arquivo, '-v', `--junit=${relatorio}`], 120000, raiz);
       saida = (r.saida || '') + (r.erro || '');
       codigo = r.codigo;
     } catch (erro) {
@@ -176,31 +192,32 @@ async function executar(
     const gasto = Date.now() - comeco;
     corrida.appendOutput(saida.replace(/\n/g, '\r\n'));
 
-    const falhos = nomesQueFalharam(saida);
+    const casos = lerJunit(relatorio);
     for (const item of itens) {
       total++;
-      if (codigo === 0 || !falhos.has(item.label)) {
-        if (codigo !== 0 && falhos.size === 0) {
-          // O arquivo quebrou antes de rodar teste nenhum — erro de
-          // sintaxe, import faltando. Marcar tudo como falho é o
-          // honesto: nenhum deles rodou.
-          corrida.failed(item, new vscode.TestMessage(primeiraLinhaDeErro(saida)),
-                         gasto / itens.length);
-          continue;
-        }
+      const suite = item.parent && item.parent.parent ? item.parent.label : '';
+      const caso = casos.get(suite ? `${suite} > ${item.label}` : item.label)
+        ?? casos.get(item.label);
+      if (caso && caso.falha === null) {
         passaram++;
-        corrida.passed(item, gasto / itens.length);
-      } else {
-        const mensagem = new vscode.TestMessage(
-          falhos.get(item.label) || 'falhou');
-        if (item.uri && item.range) {
-          mensagem.location = new vscode.Location(item.uri, item.range);
-        }
-        corrida.failed(item, mensagem, gasto / itens.length);
+        corrida.passed(item, caso.ms);
+        continue;
       }
+      // Sem o caso no relatório ele não rodou: erro de sintaxe, import
+      // faltando, ou outro teste derrubou o arquivo. Isso não é passar.
+      const mensagem = new vscode.TestMessage(
+        caso?.falha || primeiraLinhaDeErro(saida));
+      const linha = /:(\d+)\s*$/m.exec(caso?.falha ?? '');
+      if (item.uri && (linha || item.range)) {
+        mensagem.location = new vscode.Location(item.uri, linha
+          ? new vscode.Position(Math.max(0, Number(linha[1]) - 1), 0)
+          : item.range!);
+      }
+      corrida.failed(item, mensagem, caso?.ms ?? gasto / itens.length);
     }
   }
 
+  fs.rmSync(pasta, { recursive: true, force: true });
   corrida.end();
   aoTerminar?.(passaram, total);
 }
@@ -213,21 +230,26 @@ function juntar(item: vscode.TestItem, saida: vscode.TestItem[]) {
   item.children.forEach((f) => juntar(f, saida));
 }
 
-/** Os `trial` que falharam, e o motivo de cada um. */
-function nomesQueFalharam(saida: string) {
-  const mapa = new Map<string, string>();
-  const linhas = saida.split('\n');
-  for (let i = 0; i < linhas.length; i++) {
-    // O corredor marca a falha com '✗' e o nome do trial.
-    const casou = linhas[i].match(/[✗x]\s+(.+?)\s*$/);
-    if (!casou) continue;
-    const nome = casou[1].replace(/\s*\([^)]*\)\s*$/, '').trim();
-    const motivo = linhas.slice(i + 1, i + 6)
-      .filter((l) => l.trim() && !/^[✓✗]/.test(l.trim()))
-      .join('\n').trim();
-    mapa.set(nome, motivo || linhas[i].trim());
+/** O relatório de 'aft test --junit': nome completo do caso e o que deu. */
+export function lerJunit(arquivo: string) {
+  const casos = new Map<string, { falha: string | null; ms: number }>();
+  let xml: string;
+  try {
+    xml = fs.readFileSync(arquivo, 'utf8');
+  } catch {
+    return casos;
   }
-  return mapa;
+  const limpo = (t: string) => t
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'").replace(/&#10;/g, '\n').replace(/&amp;/g, '&');
+  for (const m of xml.matchAll(/<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g)) {
+    const nome = /\bname="([^"]*)"/.exec(m[1])?.[1] ?? '';
+    const tempo = Number(/\btime="([^"]*)"/.exec(m[1])?.[1] ?? 0);
+    const falha = /<(?:failure|error)\b[^>]*>([\s\S]*?)<\/(?:failure|error)>/.exec(m[2] ?? '');
+    casos.set(limpo(nome), { falha: falha ? limpo(falha[1]).trim() || 'falhou' : null,
+      ms: tempo * 1000 });
+  }
+  return casos;
 }
 
 function primeiraLinhaDeErro(saida: string) {

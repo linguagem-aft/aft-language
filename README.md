@@ -7,7 +7,7 @@
 <p align="center">Suporte completo à linguagem Aft (<code>.aft</code>): realce, servidor de linguagem, custo de cada ação e depuração.</p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=EstevamSouza.aft-language"><img alt="Visual Studio Marketplace" src="https://img.shields.io/badge/Marketplace-2.5.0-0078D4"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=EstevamSouza.aft-language"><img alt="Visual Studio Marketplace" src="https://img.shields.io/badge/Marketplace-2.6.0-0078D4"></a>
   <a href="https://github.com/estevam5s/aft-language/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/estevam5s/aft-language/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="VS Code" src="https://img.shields.io/badge/VS%20Code-1.75.0%2B-2C2C32">
   <img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-2C2C32">
@@ -28,7 +28,7 @@
 - [Enquanto você escreve](#enquanto-você-escreve)
 - [Rodar e medir](#rodar-e-medir)
 - [Depurar: F5](#depurar-f5)
-- [Os 83 comandos](#os-83-comandos)
+- [Os 88 comandos](#os-88-comandos)
 - [O painel lateral](#o-painel-lateral)
 - [Atalhos](#atalhos)
 - [177 snippets](#177-snippets)
@@ -54,7 +54,7 @@
 |---|---|
 | Atalhos de código | 177 |
 | Linguagens dos atalhos | Aft |
-| Comandos | 83 |
+| Comandos | 88 |
 | Temas de cor | 3 (1 claro, 2 escuros) |
 | Definições de ícone | 1 |
 | Extensões de arquivo reconhecidas | 1 |
@@ -175,16 +175,25 @@ Para depurar onde não há interface gráfica, por `ssh`, num container ,
 o comando **Depurar no terminal** roda `aft debug`, que é passo a
 passo em texto.
 
-## Os 83 comandos
+## Os 88 comandos
 
 Abra a paleta (`Ctrl+Shift+P`) e digite **Aft**.
 
-**Novidades da 1.2.0** · abra **Aft: Novidades da 1.2.0** para ver
-tudo num menu.
+**Aprender e praticar** · 178 exercícios com correção na hora, o manual ao
+lado do código e a [IDE no navegador](https://aft-lang.com.br/ide).
 
 | Comando | Para quê |
 |---|---|
-| **Adotar um módulo…** | procura entre 98 módulos pelo que cada um faz ("planilha", "bot") e escreve o `adopt` no lugar certo |
+| **Exercícios…** | escolha pelo assunto; o arquivo abre com o enunciado e o botão **Conferir** no topo |
+| **O manual, por assunto ou módulo…** | a documentação da versão instalada, sem internet |
+| **Praticar na IDE do navegador** | o mesmo editor, sem instalar nada |
+| **Ensinar o Aft ao agente de IA deste projeto** | grava a skill e o `AGENTS.md` |
+
+**Mais ferramentas** · abra **Aft: Novidades da 2.6.0** para ver tudo num menu.
+
+| Comando | Para quê |
+|---|---|
+| **Adotar um módulo…** | procura entre 102 módulos pelo que cada um faz ("planilha", "bot") e escreve o `adopt` no lugar certo |
 | **Rodar a seleção** | só o trecho marcado, com os `adopt` do arquivo |
 | **Segurança** (arquivo ou projeto) | sublinha chave escrita no código, SQL concatenado e outros riscos, com a opção de silenciar a regra na linha |
 | **Esta mudança quebra quem usa?** | compara o arquivo com o último commit e diz se a versão precisa subir |
@@ -199,7 +208,7 @@ tudo num menu.
 | **Publicar um pacote…** | empacotar, assinar, publicar e retirar uma versão |
 | **Rodar um script do aft.toml…** · **Empacotar o programa** · **Por que este pacote está instalado?** | o dia a dia do projeto |
 
-Alguns pedem o Aft 1.2.0. Se a versão instalada não tiver o
+Os de estudo pedem o Aft 2.6.0. Se a versão instalada não tiver o
 comando, a extensão avisa e oferece atualizar.
 
 **Executar**, rodar · rodar e medir · rodar com `--debug` · medir N
@@ -207,9 +216,9 @@ execuções · depurar · observar e reexecutar · avaliar expressão ·
 perfilar (tempo por ação) · medir desempenho (bench)
 
 **Aprender**, **abrir a documentação do símbolo sob o cursor**
-(`Shift+F1`) · **as 113 palavras da linguagem** (com o exemplo que roda,
+(`Shift+F1`) · **as palavras da linguagem** (com o exemplo que roda,
 e o botão de inserir) · **usar o tema de cores do Aft** ·
-**idioma das mensagens** (português / inglês)
+**idioma das mensagens** (português, inglês ou espanhol)
 
 **Qualidade**, verificar erros · formatar · lint · corrigir o que dá ·
 rodar os testes · rodar o Crucible · **cobertura** (quais linhas os
@@ -245,7 +254,7 @@ inventário · gerar documentação · ver o `aft.toml` · limpar caches
 **Bancos**, nova conexão · testar · atualizar · remover · inserir o
 código no editor
 
-**Entender**, explicar um código de erro · todos os 219 códigos · ver
+**Entender**, explicar um código de erro · todos os códigos · ver
 os tokens · ver a árvore sintática · abrir o REPL · abrir a documentação
 · reiniciar o servidor de linguagem
 
@@ -380,7 +389,7 @@ Três escolhas que se notam ao usar:
 
 ## A barra de status
 
-Antes havia um botão de rodar, e mais nada, os 83 comandos viviam na
+Antes havia um botão de rodar, e mais nada, os 88 comandos viviam na
 paleta, e **a paleta só serve a quem já sabe que o comando existe**.
 
 Agora ela responde cinco perguntas que se fazem o tempo todo:

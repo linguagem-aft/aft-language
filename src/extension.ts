@@ -17,13 +17,12 @@ import { ArvoreDeFerramentas } from './ferramentas';
 import { LenteDeComplexidade, acoesDe, explicar } from './complexidade';
 import { abrirCurvas, medirComplexidade } from './bigo';
 import { criarProjeto } from './projetos';
-import { esquecerExecutavel, exigirExecutavel, raizDe, rodar } from './aft';
+import { ambienteExtra, esquecerExecutavel, exigirExecutavel, raizDe, rodar } from './aft';
 import { Verificador } from './diagnosticos';
 import * as depuracao from './depuracao';
 import { iniciarServidor, reiniciarServidor, servidorAtivo } from './servidor';
 import * as cmd from './comandos';
 import {
-  fecharTerminal,
   formatarTempo,
   medirRepetido,
   obterCanal,
@@ -42,6 +41,7 @@ import * as av from './avancado';
 import * as completar from './completar';
 import * as seg from './seguranca';
 import * as tarefas from './tarefas';
+import * as estudar from './estudar';
 
 let barra: Barra;
 
@@ -167,7 +167,7 @@ export function activate(contexto: vscode.ExtensionContext) {
     ['aft.servidorParar', () => servidorParar()],
     ['aft.servidorReiniciar', servidorReiniciar],
     ['aft.servidorAbrir', servidorAbrirNavegador],
-    // ── o que chegou na 1.2.0 ──
+    // ── projeto, segurança e publicação ──
     ['aft.adotarModulo', completar.adotarModulo],
     ['aft.rodarSelecao', av.rodarSelecao],
     ['aft.rodarScript', tarefas.rodarScript],
@@ -188,6 +188,12 @@ export function activate(contexto: vscode.ExtensionContext) {
     ['aft.porQuePacote', av.porQuePacote],
     ['aft.empacotar', av.empacotarPrograma],
     ['aft.novidades', av.novidades],
+    // ── estudar e praticar ──
+    ['aft.guia', estudar.guia],
+    ['aft.abrirIde', estudar.abrirIde],
+    ['aft.exercicios', estudar.exercicios],
+    ['aft.conferirExercicio', estudar.conferirExercicio],
+    ['aft.ensinarAgente', estudar.ensinarAgente],
   ];
   for (const [nome, fn] of comandos) {
     contexto.subscriptions.push(vscode.commands.registerCommand(nome, fn));
@@ -198,6 +204,10 @@ export function activate(contexto: vscode.ExtensionContext) {
     vscode.languages.registerCodeLensProvider(
       { language: 'aft' },
       lente,
+    ),
+    vscode.languages.registerCodeLensProvider(
+      { language: 'aft', pattern: '**/praticar/*.aft' },
+      new estudar.LenteDeExercicio(),
     ),
     vscode.languages.registerHoverProvider({ language: 'aft' }, {
       provideHover: (documento, posicao) => hoverDeComplexidade(documento, posicao),
@@ -228,7 +238,6 @@ export function activate(contexto: vscode.ExtensionContext) {
       lente.atualizar();
       void anotar(vscode.window.activeTextEditor);
     }),
-    vscode.window.onDidCloseTerminal(() => fecharTerminal()),
   );
 
   // Analisa o que já está aberto: sem isto, o primeiro arquivo da
@@ -245,7 +254,6 @@ export function activate(contexto: vscode.ExtensionContext) {
 
 export function deactivate() {
   pararTudo();
-  fecharTerminal();
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -267,6 +275,13 @@ async function avisarSeFaltaOExecutavel() {
 }
 
 async function formatar(documento: vscode.TextDocument) {
+  // Com o servidor de pé, quem formata é o editor: o Ctrl+Z desfaz, e o
+  // cursor não pula. Reescrever o arquivo no disco perdia os dois.
+  if (servidorAtivo()) {
+    await vscode.window.showTextDocument(documento);
+    await vscode.commands.executeCommand('editor.action.formatDocument');
+    return;
+  }
   const exe = await exigirExecutavel();
   if (!exe) return;
   await documento.save();
@@ -279,10 +294,12 @@ async function abrirRepl() {
   if (!exe) return;
   const t = vscode.window.createTerminal({
     name: 'Aft REPL',
+    shellPath: exe,
+    shellArgs: ['repl'],
+    env: ambienteExtra(),
     iconPath: new vscode.ThemeIcon('terminal'),
   });
   t.show();
-  t.sendText(`${exe} repl`, true);
 }
 
 async function mostrarComplexidade(documento: vscode.TextDocument) {
@@ -353,6 +370,5 @@ function hoverDeComplexidade(
   for (const aviso of acao.avisos) {
     md.appendMarkdown(`\n⚠ **${aviso.texto}**\n\n${aviso.sugestao}\n`);
   }
-  md.isTrusted = true;
   return new vscode.Hover(md);
 }

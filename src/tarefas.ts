@@ -13,7 +13,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 
-import { ambienteExtra, exigirExecutavel, projetoDe } from './aft';
+import { ambienteExtra, confiavel, exigirExecutavel, projetoDe } from './aft';
 
 const TIPO = 'aft';
 
@@ -91,6 +91,7 @@ export async function executar(
   args: string[],
   cwd = raizDoTrabalho(),
 ): Promise<void> {
+  if (!confiavel()) return;
   const exe = await exigirExecutavel();
   if (!exe) return;
   await vscode.workspace.saveAll(false);
