@@ -1,7 +1,7 @@
 /**
  * A depuração no painel do editor.
  *
- * O adaptador mora no Aft — `aft dap` fala o protocolo por
+ * O adaptador mora na Aft — `aft dap` fala o protocolo por
  * stdio. Aqui não há lógica de depuração nenhuma: só se diz ao VS Code
  * qual processo iniciar e qual configuração usar quando a pessoa aperta
  * F5 sem ter escrito `launch.json`.

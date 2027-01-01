@@ -1,5 +1,5 @@
 /**
- * A ponte com a CLI do Aft.
+ * A ponte com a CLI da Aft.
  *
  * Toda análise — erros, complexidade, custo de import — é feita pelo
  * interpretador, não aqui. A extensão só chama e desenha.

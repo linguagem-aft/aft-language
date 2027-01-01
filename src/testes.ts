@@ -155,7 +155,7 @@ async function executar(
   }
   for (const item of alvos) corrida.enqueued(item);
 
-  // Um processo por ARQUIVO, e não por trial: o corredor do Aft
+  // Um processo por ARQUIVO, e não por trial: o corredor da Aft
   // já roda o arquivo inteiro, e subir um processo por teste custaria
   // mais que os testes.
   const porArquivo = new Map<string, vscode.TestItem[]>();

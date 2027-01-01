@@ -157,7 +157,7 @@ export async function palavrasReservadas(): Promise<void> {
   });
 }
 
-/** Aplica um dos três temas de cor do Aft. */
+/** Aplica um dos três temas de cor da Aft. */
 export async function temaDeCores(): Promise<void> {
   const escolha = await vscode.window.showQuickPick(
     [
@@ -166,7 +166,7 @@ export async function temaDeCores(): Promise<void> {
       { label: '$(color-mode) Aft Meia-noite', tema: 'Aft Meia-noite' },
     ],
     {
-      title: 'Tema de cores do Aft',
+      title: 'Tema de cores da Aft',
       placeHolder: 'cada família de palavra tem a cor dela nos três',
     },
   );
@@ -180,7 +180,7 @@ export async function temaDeCores(): Promise<void> {
 }
 
 /**
- * O idioma das mensagens do Aft.
+ * O idioma das mensagens da Aft.
  *
  * O runtime fala português por padrão e `AFT_IDIOMA=en` volta ao inglês —
  * que é a forma que aparece em toda busca na internet, e por isso a que

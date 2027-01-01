@@ -35,9 +35,9 @@ export async function mostrar(
         .replace(/\x1b\[[0-9;]*m/g, '').trimEnd());
       // Quem tem a linguagem mais antiga que a extensão não pode receber
       // um "não é um comando" como se fosse o resultado.
-      if (/n[aã]o [eé] um comando do Aft/i.test(texto)) {
+      if (/n[aã]o [eé] um comando d[oa] Aft/i.test(texto)) {
         const atualizar = await vscode.window.showWarningMessage(
-          `O Aft instalado ainda não tem '${args[0]}'.`, 'Atualizar');
+          `A Aft instalada ainda não tem '${args[0]}'.`, 'Atualizar');
         if (atualizar) await executar('atualizar', ['atualizar']);
         return;
       }
@@ -102,7 +102,7 @@ export async function perfilar(): Promise<void> {
 
 export async function porQue(): Promise<void> {
   const escolha = await vscode.window.showInputBox({
-    prompt: 'Por que isto é assim, no Aft?',
+    prompt: 'Por que isto é assim, na Aft?',
     placeHolder: 'yield, ~/, monitor, given…',
   });
   if (!escolha) return;

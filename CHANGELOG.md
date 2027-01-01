@@ -1,5 +1,11 @@
 # Mudanças
 
+## 2.7.0 (01/01/2027)
+
+- Completa e explica os três módulos novos: `Arcane.Neural`, `Arcane.LLM` e `Arcane.Agentes`.
+- **Aft: O manual** ganhou o assunto inteligência artificial.
+- Formatar não tira mais o espaço de um vault dentro de uma lista, nem troca `0xFF` por `255`.
+
 ## 2.6.0 (30/12/2026)
 
 **Praticar**

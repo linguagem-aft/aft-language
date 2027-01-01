@@ -7,7 +7,7 @@
 <p align="center">Suporte completo à linguagem Aft (<code>.aft</code>): realce, servidor de linguagem, custo de cada ação e depuração.</p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=EstevamSouza.aft-language"><img alt="Visual Studio Marketplace" src="https://img.shields.io/badge/Marketplace-2.6.0-0078D4"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=EstevamSouza.aft-language"><img alt="Visual Studio Marketplace" src="https://img.shields.io/badge/Marketplace-2.7.0-0078D4"></a>
   <a href="https://github.com/estevam5s/aft-language/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/estevam5s/aft-language/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="VS Code" src="https://img.shields.io/badge/VS%20Code-1.75.0%2B-2C2C32">
   <img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-2C2C32">
@@ -187,9 +187,9 @@ lado do código e a [IDE no navegador](https://aft-lang.com.br/ide).
 | **Exercícios…** | escolha pelo assunto; o arquivo abre com o enunciado e o botão **Conferir** no topo |
 | **O manual, por assunto ou módulo…** | a documentação da versão instalada, sem internet |
 | **Praticar na IDE do navegador** | o mesmo editor, sem instalar nada |
-| **Ensinar o Aft ao agente de IA deste projeto** | grava a skill e o `AGENTS.md` |
+| **Ensinar a Aft ao agente de IA deste projeto** | grava a skill e o `AGENTS.md` |
 
-**Mais ferramentas** · abra **Aft: Novidades da 2.6.0** para ver tudo num menu.
+**Mais ferramentas** · abra **Aft: Novidades da 2.7.0** para ver tudo num menu.
 
 | Comando | Para quê |
 |---|---|
@@ -208,7 +208,7 @@ lado do código e a [IDE no navegador](https://aft-lang.com.br/ide).
 | **Publicar um pacote…** | empacotar, assinar, publicar e retirar uma versão |
 | **Rodar um script do aft.toml…** · **Empacotar o programa** · **Por que este pacote está instalado?** | o dia a dia do projeto |
 
-Os de estudo pedem o Aft 2.6.0. Se a versão instalada não tiver o
+Os de estudo pedem a Aft 2.6.0. Se a versão instalada não tiver o
 comando, a extensão avisa e oferece atualizar.
 
 **Executar**, rodar · rodar e medir · rodar com `--debug` · medir N
@@ -260,7 +260,7 @@ os tokens · ver a árvore sintática · abrir o REPL · abrir a documentação
 
 ## O painel lateral
 
-Um ícone do Aft na barra de atividades, com duas árvores:
+Um ícone da Aft na barra de atividades, com duas árvores:
 
 **Conexões**, seus bancos, testados pelo `Arcane.Forge`, o mesmo módulo
 que o seu código usa. **A senha vai para o cofre do sistema**, nunca
@@ -433,7 +433,7 @@ qual não serve para nada.
 precisa rodar a suíte para saber o que existe não serve: rodar é o que
 se quer decidir *depois* de ver a lista.
 
-**Um processo por arquivo.** O corredor do Aft já roda o arquivo
+**Um processo por arquivo.** O corredor da Aft já roda o arquivo
 inteiro, e subir um processo por teste custaria mais que os testes.
 
 Um arquivo sem nenhum `trial` não vira item, um painel com trinta

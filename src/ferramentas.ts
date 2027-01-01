@@ -1,5 +1,5 @@
 /**
- * As ferramentas do Aft no painel lateral.
+ * As ferramentas da Aft no painel lateral.
  *
  * Elas já existiam — todas — mas só na paleta de comandos, atrás de
  * `Cmd+Shift+P` e do nome exato. Quem não sabe que `aft big-o`

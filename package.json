@@ -2,7 +2,7 @@
   "name": "aft-language",
   "displayName": "Aft Language",
   "description": "Suporte completo à linguagem Aft (.aft): cores, autocompletar, 177 snippets, erros e riscos sublinhados, depurador, testes, tarefas, Big-O acima de cada ação e 88 comandos.",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "publisher": "EstevamSouza",
   "license": "MIT",
   "engines": {
@@ -392,7 +392,7 @@
       },
       {
         "command": "aft.temaDeCores",
-        "title": "Usar o tema de cores do Aft",
+        "title": "Usar o tema de cores da Aft",
         "category": "Aft"
       },
       {
@@ -556,7 +556,7 @@
       },
       {
         "command": "aft.novidades",
-        "title": "Novidades da 2.6.0",
+        "title": "Novidades da 2.7.0",
         "category": "Aft",
         "icon": "$(sparkle)"
       },
@@ -586,7 +586,7 @@
       },
       {
         "command": "aft.ensinarAgente",
-        "title": "Ensinar o Aft ao agente de IA deste projeto",
+        "title": "Ensinar a Aft ao agente de IA deste projeto",
         "category": "Aft",
         "icon": "$(hubot)"
       }
@@ -747,7 +747,7 @@
           "id": "aftFerramentas",
           "name": "Ferramentas",
           "icon": "$(tools)",
-          "contextualTitle": "Ferramentas do Aft"
+          "contextualTitle": "Ferramentas da Aft"
         },
         {
           "id": "aftConexoes",
@@ -844,7 +844,7 @@
             "en"
           ],
           "enumDescriptions": [
-            "deixa o Aft decidir (português, hoje)",
+            "deixa a Aft decidir (português, hoje)",
             "português",
             "espanhol",
             "inglês — o texto original, que é o que aparece nas buscas"
@@ -1020,7 +1020,7 @@
     "walkthroughs": [
       {
         "id": "comecar",
-        "title": "Comece com o Aft",
+        "title": "Comece com a Aft",
         "description": "Do primeiro programa ao projeto com testes.",
         "steps": [
           {

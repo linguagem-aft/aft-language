@@ -227,11 +227,11 @@ export async function versoes(): Promise<void> {
     { label: 'Atualizar a linguagem', description: 'do jeito que ela foi instalada',
       fazer: () => executar('atualizar', ['atualizar'], raiz) },
     { label: 'Instalar outra ao lado…', description: 'não mexe na atual', fazer: async () => {
-      const n = await perguntar('Qual versão? Vazio pega a mais nova', '2.6.0', /^$|^\d+\.\d+(\.\d+)?$/, 'algo como 2.6.0');
+      const n = await perguntar('Qual versão? Vazio pega a mais nova', '2.7.0', /^$|^\d+\.\d+(\.\d+)?$/, 'algo como 2.7.0');
       if (n !== undefined) await executar('upgrade', n ? ['upgrade', n] : ['upgrade'], raiz);
     } },
     { label: 'Fixar neste projeto…', description: 'grava no aft.toml', fazer: async () => {
-      const n = await perguntar('Versão que este projeto exige', '2.6.0', VERSAO, 'algo como 2.6.0');
+      const n = await perguntar('Versão que este projeto exige', '2.7.0', VERSAO, 'algo como 2.7.0');
       if (n) await executar('use', ['use', n], raiz);
     } },
   ]);
@@ -287,7 +287,11 @@ export async function empacotarPrograma(): Promise<void> {
 export async function novidades(): Promise<void> {
   const c = (label: string, description: string, comando: string): Opcao => ({
     label, description, fazer: () => vscode.commands.executeCommand(comando) });
-  await escolher('Novidades da 2.6.0', [
+  await escolher('Novidades da 2.7.0', [
+    { label: 'Inteligência artificial em Aft', description: 'redes neurais, modelos de linguagem e agentes',
+      fazer: () => vscode.env.openExternal(vscode.Uri.parse('https://aft-lang.com.br/docs/ia')) },
+    { label: 'A documentação dentro do seu agente', description: 'o endereço MCP aberto, só de leitura',
+      fazer: () => vscode.env.openExternal(vscode.Uri.parse('https://aft-lang.com.br/docs/ia/mcp')) },
     c('O manual, sem sair do editor…', 'por assunto ou por módulo', 'aft.guia'),
     c('Exercícios…', 'abre um pronto para resolver', 'aft.exercicios'),
     c('Praticar no navegador', 'a IDE da Aft, sem instalar nada', 'aft.abrirIde'),

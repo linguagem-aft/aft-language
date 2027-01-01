@@ -10,6 +10,11 @@
   "resumo": "A superficie de um modulo e o CONTRATO dele, e quebra-la e o mesmo problema que quebrar uma ABI — com outro nome e o mesmo sintoma: nao e erro de quem publicou, e erro de quem consome, depois. Compara duas versoes e diz o que quebrou (simbolo removido, aridade incompativel, parametro renomeado, tipo trocado, campo novo obrigatorio) e qual bump de semver a mudanca EXIGE. Mais o mapa de simbolos: de onde vem cada nome, o analogo do mapa que um ligador escreve."
  },
  {
+  "nome": "Arcane.Agentes",
+  "apelido": "Agentes",
+  "resumo": "Agentes de IA: conversar com um modelo, ferramentas com licença, memória, busca em documentos, equipe, avaliação e MCP."
+ },
+ {
   "nome": "Arcane.Algoritmos",
   "apelido": "Algoritmos",
   "resumo": "Os algoritmos clássicos com a complexidade como dado: busca binária, merge sort estável, counting sort, BFS, DFS, ordem topológica que mostra o ciclo, Dijkstra que recusa peso negativo, LCS, Levenshtein, mochila 0/1, KMP e o crivo — cada um conferido contra uma implementação ingênua."
@@ -162,7 +167,7 @@
  {
   "nome": "Arcane.Ecossistema",
   "apelido": "Ecossistema",
-  "resumo": "O inventario da implementacao, CONFERIDO contra ela. Cada componente do desenho do ecossistema aponta arquivos de verdade e carrega um de tres estados: 'existe', 'equivale' (ha outra peca que responde a mesma pergunta, nomeada) ou 'nao-existe' (com o porque escrito). 'conferir()' cobra as duas direcoes — todo caminho citado existe no disco, e todo modulo do nucleo aparece em algum componente —, e e isso que impede o mapa de mentir quando uma peca muda de nome. 'o_que_nao_existe()' e a resposta honesta a 'o Aft tem backend LLVM?'."
+  "resumo": "O inventario da implementacao, CONFERIDO contra ela. Cada componente do desenho do ecossistema aponta arquivos de verdade e carrega um de tres estados: 'existe', 'equivale' (ha outra peca que responde a mesma pergunta, nomeada) ou 'nao-existe' (com o porque escrito). 'conferir()' cobra as duas direcoes — todo caminho citado existe no disco, e todo modulo do nucleo aparece em algum componente —, e e isso que impede o mapa de mentir quando uma peca muda de nome. 'o_que_nao_existe()' e a resposta honesta a 'a Aft tem backend LLVM?'."
  },
  {
   "nome": "Arcane.Email",
@@ -270,6 +275,11 @@
   "resumo": "Aplicação de mesa nativa com zero dependência: o Tk vem na biblioteca padrão. A árvore é separada do desenho, como na Vitrine — e por isso uma tela se testa sem display nenhum."
  },
  {
+  "nome": "Arcane.LLM",
+  "apelido": "LLM",
+  "resumo": "Modelo de linguagem do zero: separar o texto em fichas (BPE), montar o transformador, treinar, ajustar com LoRA, gerar e salvar em safetensors."
+ },
+ {
   "nome": "Arcane.Laco",
   "apelido": "Laco",
   "resumo": "O laco de eventos, o escalonador e as fibras: UMA thread dormindo no seletor do sistema (epoll, kqueue ou select) em vez de uma thread por conexao. Fila de prazos com 'apos' e 'a_cada', fila de prontas com teto opcional (contrapressao), executor para o trabalho que bloqueia, cancelamento, e fibras de verdade — um 'stream action' suspenso em cada 'emit'."
@@ -313,6 +323,11 @@
   "nome": "Arcane.Meta",
   "apelido": "Meta",
   "resumo": "Metadados de decorador: ler @Nome em tempo de execução."
+ },
+ {
+  "nome": "Arcane.Neural",
+  "apelido": "Neural",
+  "resumo": "Redes neurais com retropropagação: matrizes que calculam o próprio gradiente, camadas, perdas, Adam e SGD."
  },
  {
   "nome": "Arcane.OS",
