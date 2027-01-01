@@ -1,0 +1,83 @@
+# A imagem do Docker de cada versão, para Intel/AMD e ARM.
+#
+# Sai sozinha quando uma versão é publicada nas releases; à mão, pede o número.
+# Cada processador roda a imagem de verdade antes de qualquer envio. Vai para o
+# GitHub (ghcr.io) com a permissão do próprio fluxo. Se existirem os segredos
+# DOCKERHUB_USUARIO e DOCKERHUB_TOKEN, vai também para o Docker Hub.
+name: Docker
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: Versão que já está no PyPI
+        required: true
+      publicar:
+        description: Enviar a imagem (desligado, só prova)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  VERSAO: ${{ inputs.versao || github.event.release.tag_name }}
+
+jobs:
+  provar:
+    name: provar · ${{ matrix.os }}
+    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v') }}
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - name: Montar e rodar
+        run: |
+          v="${VERSAO#v}"; [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          # o PyPI pode demorar a mostrar o que acabou de receber
+          for i in $(seq 20); do curl -fso /dev/null "https://pypi.org/pypi/aft-language/$v/json" && break; sleep 15; done
+          docker build -q --build-arg VERSAO="$v" -t aft:prova docker
+          docker run --rm aft:prova --version | tee /dev/stderr | grep -F "$v"
+          mkdir p; cat > p/a.aft <<'X'
+          adopt Arcane.Math as Math
+          action fib(n):
+              given n smaller 2:
+                  yield n
+              yield fib(n - 1) + fib(n - 2)
+          out fib(25), Math.sqrt(16)
+          X
+          [ "$(docker run --rm -v "$PWD/p:/app:ro" aft:prova run a.aft)" = "75025 4.0" ]
+          [ "$(docker run --rm --entrypoint id aft:prova -un)" = forge ]
+
+  publicar:
+    needs: provar
+    if: ${{ github.event_name == 'release' || inputs.publicar }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Enviar
+        env:
+          GH: ${{ github.token }}
+          HUB_U: ${{ secrets.DOCKERHUB_USUARIO }}
+          HUB_T: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          v="${VERSAO#v}"; i=ghcr.io/estevam5s/aft
+          echo "$GH" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          etiquetas=(-t "$i:$v" -t "$i:latest")
+          if [ -n "$HUB_T" ]; then
+            echo "$HUB_T" | docker login -u "$HUB_U" --password-stdin
+            etiquetas+=(-t "estevan5s/aft:$v" -t estevan5s/aft:latest)
+          fi
+          docker buildx build --platform linux/amd64,linux/arm64 --provenance=false --build-arg VERSAO="$v" "${etiquetas[@]}" --push docker
+          docker buildx imagetools inspect "$i:$v"
