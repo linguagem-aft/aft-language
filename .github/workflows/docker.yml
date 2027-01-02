@@ -79,5 +79,9 @@ jobs:
             echo "$HUB_T" | docker login -u "$HUB_U" --password-stdin
             etiquetas+=(-t "estevan5s/aft:$v" -t estevan5s/aft:latest)
           fi
-          docker buildx build --platform linux/amd64,linux/arm64 --provenance=false --build-arg VERSAO="$v" "${etiquetas[@]}" --push docker
+          # cada servidor do PyPI vê a versão nova numa hora: se este ainda não viu, tenta de novo
+          for n in 1 2 3 4 5 6; do
+          docker buildx build --platform linux/amd64,linux/arm64 --provenance=false --build-arg VERSAO="$v" "${etiquetas[@]}" --push docker && break
+          [ "$n" = 6 ] && exit 1; sleep 30
+          done
           docker buildx imagetools inspect "$i:$v"
