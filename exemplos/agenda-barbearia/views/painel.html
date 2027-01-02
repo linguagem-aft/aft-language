@@ -1,0 +1,7 @@
+<h1>{{dia_bonito}}</h1>
+<form class="filtro" method="get" action="/painel"><label>Dia <input type="date" name="dia" value="{{dia}}"></label><button class="leve">Ver</button></form>
+<p>{{quantos}} marcados, {{previsto}} previstos.</p>
+{{#vazio}}<p>Ninguém marcado.</p>{{/vazio}}
+<ul class="lista">
+{{#lista}}<li><strong>{{hora}} às {{fim}}</strong><span>{{nome}}, {{telefone}}</span><span>{{servico}} com {{barbeiro}}</span>{{/lista}}
+</ul>

@@ -1,0 +1,23 @@
+:root { --tinta: #14201d; --fundo: #f6f7f4; --linha: #d5dad3; --verde: #0f5c4a; --claro: #fff; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.55 system-ui, sans-serif; color: var(--tinta); background: var(--fundo); }
+header { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: baseline; padding: 1rem 1.5rem; background: var(--verde); color: #fff; }
+.marca { color: #fff; font-weight: 700; font-size: 1.2rem; text-decoration: none; }
+main { max-width: 44rem; margin: 0 auto; padding: 1.5rem; }
+h1 { font-size: 1.6rem; } h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+label { display: grid; gap: .25rem; }
+input, select, button { font: inherit; padding: .6rem .7rem; border: 1px solid var(--linha); border-radius: 6px; background: var(--claro); color: inherit; min-width: 0; }
+button { background: var(--verde); color: #fff; border-color: var(--verde); cursor: pointer; }
+button.leve { background: var(--claro); color: var(--verde); }
+:focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
+.filtro { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; align-items: end; }
+.vagas { border: 0; padding: 0; margin: 0 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); gap: .5rem; }
+.vagas legend { padding: 0 0 .5rem; }
+.vagas input { position: absolute; opacity: 0; }
+.vagas span { display: block; padding: .6rem 0; text-align: center; border: 1px solid var(--linha); border-radius: 6px; background: var(--claro); cursor: pointer; font-variant-numeric: tabular-nums; }
+.vagas input:checked + span { background: var(--verde); color: #fff; }
+.vagas input:focus-visible + span { outline: 3px solid #e0a100; outline-offset: 2px; }
+.dados { display: grid; gap: .75rem; max-width: 22rem; }
+.erro { padding: .7rem 1rem; background: #fdecea; border-left: 3px solid #b3261e; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1.5rem; } dd { margin: 0; font-weight: 600; }
+.lista { list-style: none; padding: 0; } .lista li { display: grid; gap: .1rem; padding: .8rem 0; border-top: 1px solid var(--linha); }

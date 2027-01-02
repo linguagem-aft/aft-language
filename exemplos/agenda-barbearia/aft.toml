@@ -1,0 +1,12 @@
+[project]
+name = "agenda-barbearia"
+version = "1.0.0"
+description = "Agenda de barbearia: horários livres, marcação sem choque, cancelamento pelo link e painel do dia."
+entry = "src/main.aft"
+aft = ">=2.8"
+
+[dependencies]
+
+[scripts]
+start = "run src/main.aft"
+test = "test tests/"

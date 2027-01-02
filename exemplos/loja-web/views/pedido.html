@@ -1,0 +1,15 @@
+<h1>Pedido de {{nome}}</h1>
+<p class="aviso">{{situacao}}</p>
+<table>
+  <tbody>
+  {{#itens}}<tr><td>{{quantidade}} × {{nome}}<td class="num">{{soma}}{{/itens}}
+  <tr><th>Total<td class="num"><strong>{{total}}</strong>
+  </tbody>
+</table>
+{{#esperando}}
+<section class="pix">
+  <div class="qr">{{&desenho}}</div>
+  <label>Pix copia e cola <textarea readonly rows="4">{{pix}}</textarea></label>
+  <p>O produto fica guardado por 30 minutos. Depois de pagar, <a href="">atualize esta página</a>.</p>
+</section>
+{{/esperando}}

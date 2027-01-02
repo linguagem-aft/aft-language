@@ -1,0 +1,25 @@
+<h1>Marcar horário</h1>
+{{#erro}}<p class="erro">{{erro}}</p>{{/erro}}
+<form class="filtro" method="get" action="/">
+  <label>Serviço <select name="servico">{{#servicos}}<option value="{{id}}" {{marcado}}>{{nome}}, {{preco}}</option>{{/servicos}}</select></label>
+  <label>Barbeiro <select name="barbeiro">{{#barbeiros}}<option {{marcado}}>{{nome}}</option>{{/barbeiros}}</select></label>
+  <label>Dia <input type="date" name="dia" value="{{dia}}" min="{{hoje}}"></label>
+  <button class="leve">Ver horários</button>
+</form>
+<h2>{{dia_bonito}}, com {{barbeiro}}</h2>
+{{^tem}}<p>{{motivo}}</p>{{/tem}}
+{{#tem}}
+<form method="post" action="/marcar">
+  <input type="hidden" name="servico" value="{{servico}}">
+  <input type="hidden" name="barbeiro" value="{{barbeiro}}">
+  <input type="hidden" name="dia" value="{{dia}}">
+  <fieldset class="vagas"><legend>Horários livres</legend>
+  {{#vagas}}<label><input type="radio" name="comeca" value="{{comeca}}" required><span>{{hora}}</span></label>{{/vagas}}
+  </fieldset>
+  <div class="dados">
+    <label>Seu nome <input name="nome" maxlength="80" required autocomplete="name"></label>
+    <label>Telefone com DDD <input name="telefone" type="tel" required autocomplete="tel-national"></label>
+    <button>Marcar</button>
+  </div>
+</form>
+{{/tem}}

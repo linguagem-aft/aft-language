@@ -1,0 +1,20 @@
+<h1>Monte seu pedido</h1>
+{{#erro}}<p class="aviso">{{erro}}</p>{{/erro}}
+<form method="post" action="/comprar">
+  <table>
+    <thead><tr><th>Produto<th class="num">Preço<th class="num">Estoque<th class="num">Quantos</thead>
+    <tbody>
+    {{#produtos}}
+      <tr>
+        <td>{{nome}}
+        <td class="num">{{preco_formatado}}
+        <td class="num {{classe_estoque}}">{{estoque}}
+        <td class="num"><input class="quantos" name="q{{id}}" type="number" min="0" max="{{estoque}}" aria-label="Quantos de {{nome}}">
+    {{/produtos}}
+    </tbody>
+  </table>
+  <div class="entrar">
+    <label>Seu nome <input name="nome" maxlength="80" required autocomplete="name"></label>
+    <button>Pagar com Pix</button>
+  </div>
+</form>

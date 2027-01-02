@@ -1,0 +1,11 @@
+// agenda-barbearia: horários livres, marcação sem choque e painel do dia.
+//
+//   PAINEL_SENHA=escolha-uma aft run src/main.aft     http://127.0.0.1:8080
+
+adopt Arcane.OS as OS
+adopt app as App
+
+argumentos := OS.argv()
+porta := int(argumentos[0]) given len(argumentos) bigger 0 otherwise 8080
+
+ignite App.agenda on porta

@@ -1,0 +1,146 @@
+// Cada teste pede de verdade à aplicação, sem abrir porta. O relógio é fixo
+// nas regras: um teste que depende do dia de hoje falha num domingo.
+
+adopt Arcane.Test as T
+adopt Arcane.OS as OS
+adopt Arcane.Time as Time
+adopt Arcane.Concurrent as C
+adopt Kiln
+
+OS.set_env("AGENDA_BANCO", ":memory:")
+OS.set_env("PAINEL_SENHA", "senha de teste")
+
+adopt ../src/app as App
+adopt ../src/agenda as Agenda
+
+// 15/01/2027 é sexta. São 10h10.
+steady AGORA := {"dia": "2027-01-15", "minuto": 610}
+steady SABADO := "2027-01-16"
+
+action pedir(mudancas := {}):
+    pedido := {"servico": "corte", "barbeiro": "Rafael", "dia": SABADO, "comeca": "540", "nome": "Ana", "telefone": "(48) 99999-0000"}
+    cycle k, v in mudancas:
+        pedido[k] := v
+    yield Agenda.marcar(App.conexao, pedido, AGORA)
+
+action recusa(mudancas):
+    monitor:
+        pedir(mudancas)
+    handle Error as e:
+        yield e.message
+    yield "aceitou"
+
+action nao_cancela(codigo, agora):
+    monitor:
+        Agenda.cancelar(App.conexao, codigo, agora)
+    handle Error as e:
+        yield yes
+    yield no
+
+action livres(barbeiro := "Rafael", servico := "corte", dia := SABADO):
+    yield Agenda.livres(App.conexao, dia, barbeiro, servico, AGORA)
+
+// Cada teste começa chamando: todos usam o mesmo banco.
+action limpar():
+    cycle dia in [SABADO, AGORA["dia"]]:
+        cycle h in Agenda.do_dia(App.conexao, dia):
+            Agenda.cancelar(App.conexao, h["codigo"], {"dia": "2027-01-01", "minuto": 0})
+
+action test_dia_vazio_tem_a_manha_e_a_tarde():
+    limpar()
+    vagas := livres()
+    T.assert_eq(len(vagas), 18)
+    T.assert_eq(Agenda.hora(vagas[0]), "09:00")
+    T.assert_not_contains(vagas, 720, "almoço")
+
+action test_servico_de_uma_hora_nao_invade_o_almoco():
+    limpar()
+    T.assert_not_contains(livres("Rafael", "completo"), 690)
+    T.assert_contains(livres("Rafael", "corte"), 690)
+
+action test_marcar_ocupa_so_aquele_barbeiro():
+    limpar()
+    pedir()
+    T.assert_not_contains(livres("Rafael"), 540)
+    T.assert_contains(livres("Bruno"), 540)
+
+action test_o_longo_bloqueia_os_dois_lados():
+    limpar()
+    pedir({"servico": "completo", "comeca": "600"})
+    vagas := livres("Rafael", "completo")
+    cycle choca in [570, 600, 630]:
+        T.assert_not_contains(vagas, choca)
+    T.assert_contains(vagas, 540)
+    T.assert_contains(vagas, 660)
+
+action test_o_mesmo_horario_nao_sai_duas_vezes():
+    limpar()
+    pedir()
+    T.assert_contains(recusa({"nome": "Beto"}), "acabou de ser ocupado")
+
+action test_dez_pessoas_no_mesmo_segundo():
+    limpar()
+    feitos := C.map(lambda n => recusa({"nome": $"Pessoa {n}", "comeca": "900"}), range(10), 10)
+    T.assert_eq(len([f cycle f in feitos given f is "aceitou"]), 1)
+    T.assert_eq(len(Agenda.do_dia(App.conexao, SABADO)), 1)
+
+action test_hoje_so_mostra_o_que_falta():
+    limpar()
+    T.assert_eq(Agenda.hora(livres("Rafael", "corte", AGORA["dia"])[0]), "10:30")
+
+action test_fechado_domingo_e_segunda():
+    limpar()
+    T.assert_eq(livres("Rafael", "corte", "2027-01-17"), [])
+    T.assert_eq(livres("Rafael", "corte", "2027-01-18"), [])
+
+action test_recusa_o_que_nao_serve():
+    limpar()
+    T.assert_contains(recusa({"dia": "2027-01-14"}), "já passou")
+    T.assert_contains(recusa({"dia": "2027-06-01"}), "antecedência")
+    T.assert_contains(recusa({"dia": "ontem"}), "dia válido")
+    T.assert_contains(recusa({"telefone": "123"}), "DDD")
+    T.assert_contains(recusa({"nome": " "}), "nome")
+    T.assert_contains(recusa({"barbeiro": "Ninguém"}), "barbeiro")
+    T.assert_contains(recusa({"comeca": "545"}), "ocupado")
+
+action test_cancelar_devolve_o_horario():
+    limpar()
+    codigo := pedir()
+    Agenda.cancelar(App.conexao, codigo, AGORA)
+    T.assert_contains(livres(), 540)
+    T.assert_true(nao_cancela(codigo, AGORA))
+
+action test_nao_cancela_o_que_ja_passou():
+    limpar()
+    codigo := pedir()
+    T.assert_true(nao_cancela(codigo, {"dia": SABADO, "minuto": 540}))
+
+action test_a_pagina_inicial_abre():
+    limpar()
+    r := Kiln.test(App.agenda, "GET", "/?dia=abc&servico=x&barbeiro=y")
+    T.assert_eq(r["status"], 200)
+    T.assert_contains(r["body"], "dia válido")
+
+action test_o_nome_sai_escapado_na_tela():
+    limpar()
+    codigo := pedir({"nome": "<script>alert(1)</script>"})
+    pagina := Kiln.test(App.agenda, "GET", "/horario/" + codigo)["body"]
+    T.assert_not_contains(pagina, "<script>")
+
+action test_cancelar_pelo_link():
+    limpar()
+    codigo := pedir()
+    T.assert_eq(Kiln.test(App.agenda, "POST", $"/horario/{codigo}/cancelar")["status"], 302)
+    T.assert_contains(Kiln.test(App.agenda, "GET", "/horario/" + codigo)["body"], "cancelado")
+    T.assert_eq(Kiln.test(App.agenda, "GET", "/horario/nada")["status"], 404)
+
+action test_o_painel_pede_senha():
+    limpar()
+    T.assert_eq(Kiln.test(App.agenda, "GET", "/painel")["status"], 401)
+    action com(senha):
+        yield Kiln.test(App.agenda, "GET", "/painel", void, {"Authorization": "Basic " + base64_encode("barbearia:" + senha)})["status"]
+    T.assert_eq(com("errada"), 401)
+    T.assert_eq(com("senha de teste"), 200)
+    OS.set_env("PAINEL_SENHA", "")
+    T.assert_eq(com(""), 401)
+    OS.set_env("PAINEL_SENHA", "senha de teste")

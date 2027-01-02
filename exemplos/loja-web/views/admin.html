@@ -1,0 +1,15 @@
+<h1>Pedidos</h1>
+<table>
+  <thead><tr><th>Cliente<th>Total<th>Situação<th></thead>
+  <tbody>
+  {{#pedidos}}
+    <tr>
+      <td><a href="/pedido/{{codigo}}">{{nome}}</a>
+      <td class="num">{{total}}
+      <td>{{situacao}}
+      <td>{{#esperando}}<form method="post" action="/admin/pago/{{codigo}}"><input type="hidden" name="ficha" value="{{ficha}}"><button>Recebi o Pix</button></form>{{/esperando}}
+  {{/pedidos}}
+  </tbody>
+</table>
+{{^pedidos}}<p class="vazio">Nenhum pedido ainda.</p>{{/pedidos}}
+<p>A API está em <code>/api/produtos</code>.</p>

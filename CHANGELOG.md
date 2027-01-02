@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.8.0 (01/01/2027)
+
+- Acompanha a Aft 2.8: o motor em Rust trabalha também dentro do servidor, do painel e do bot, e a transação de banco com várias threads foi corrigida.
+- **Aft: Novidades da 2.8.0** abre as notas da versão e a documentação em espanhol.
+
 ## 2.7.0 (01/01/2027)
 
 - Completa e explica os três módulos novos: `Arcane.Neural`, `Arcane.LLM` e `Arcane.Agentes`.

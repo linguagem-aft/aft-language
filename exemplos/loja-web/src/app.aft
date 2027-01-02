@@ -1,0 +1,220 @@
+// app.aft — a aplicação inteira, montada e pronta.
+//
+// Este arquivo monta e não sobe nada. Quem acende o forno é o main.aft.
+// A separação não é enfeite: um teste que importasse o main subiria o
+// servidor e nunca terminaria.
+//
+//   banco.aft    tudo o que toca SQL
+//   pedidos.aft  do pedido ao Pix pago
+//   paginas.aft  o que o visitante vê
+//   app.aft      as rotas — este arquivo
+//   main.aft     lê a porta e acende
+
+adopt Kiln
+adopt Arcane.OS as OS
+adopt Arcane.Excel as Xls
+adopt banco as Banco
+adopt pedidos as Pedidos
+adopt paginas as Paginas
+adopt Arcane.IO as IO
+adopt Arcane.Crypto as Crypto
+adopt Arcane.QR as QR
+
+steady CAMINHO_BANCO := OS.get_env("LOJA_BANCO", IO.join(OS.temp_dir(), "loja-web.db"))
+
+// Quem avisa que o Pix caiu assina o aviso com este segredo. Sem ele, a
+// rota do aviso fica fechada e o pagamento é confirmado à mão, no painel.
+action segredo_do_aviso():
+    yield OS.get_env("PIX_SEGREDO", "")
+
+// Ao lado do programa, não de onde o usuário o chamou. Sem isso, rodar
+// 'aft run src/main.aft' de duas pastas diferentes carrega — ou
+// não carrega — templates diferentes.
+steady RAIZ := OS.beside("..")
+
+// Numa aplicação de verdade isto viria de um banco com senha derivada
+// por Argon2. Aqui é um mapa fixo, porque o assunto do projeto é o
+// framework — e deixar isso claro vale mais do que fingir o contrário.
+steady CONTAS := {"ferreiro": "bigorna"}
+
+conexao := Banco.abrir(CAMINHO_BANCO)
+Banco.semear(conexao)
+Pedidos.preparar(conexao)
+
+action quem_e(req):
+    yield req["session"]["usuario"] ?? void
+
+// O número vai escondido no formulário e guardado na sessão: outro site não
+// tem como saber qual é.
+action ficha_certa(req):
+    guardada := req["session"]["ficha"] ?? ""
+    yield guardada isnt "" and Crypto.constant_time_equals(guardada, str((req["body"] ?? {})["ficha"] ?? ""))
+
+action tela_do_pedido(app, req, pedido):
+    codigo := Pedidos.cobrar(pedido)
+    yield Paginas.pedido(app, pedido, Pedidos.itens(conexao, pedido["codigo"]), codigo, QR.svg(codigo), quem_e(req))
+
+action so_logado(req):
+    given quem_e(req) is void:
+        yield Kiln.redirect("/entrar")
+    yield void
+
+// ── o site ──────────────────────────────────────────────────
+
+server loja on 8080:
+    middleware Kiln.logger()
+
+    views RAIZ + "/views"
+    assets "/static" from RAIZ + "/www"
+
+    // A query é do visitante: a chave pode simplesmente não vir. Ler
+    // sem '??' dá 500 na primeira visita sem filtro.
+    route GET "/":
+        respond html Paginas.catalogo(loja, conexao,
+            query["categoria"] ?? void, quem_e(req))
+
+    route GET "/produto/:id":
+        p := Banco.achar(conexao, params["id"])
+        given p is void:
+            respond 404 html Paginas.envolver(loja, "Não achei",
+                "<h1>404</h1><p>Esse produto não existe.</p>", quem_e(req))
+        respond html Paginas.ficha(loja, p, quem_e(req))
+
+    // ── comprar com Pix ──
+
+    route GET "/comprar":
+        respond html Paginas.comprar(loja, conexao, void, quem_e(req))
+
+    route POST "/comprar":
+        escolhas := {k.replace("q", ""): v cycle k, v in body ?? {} given k.startswith("q") and k.replace("q", "").isdigit()}
+        monitor:
+            novo := Pedidos.fechar(conexao, (body ?? {})["nome"] ?? "", escolhas)
+            redirect "/pedido/" + novo["codigo"]
+        handle Error as e:
+            respond 422 html Paginas.comprar(loja, conexao, e.message, quem_e(req))
+
+    route GET "/pedido/:codigo":
+        Pedidos.vencer(conexao)
+        achado := Pedidos.achar(conexao, params["codigo"])
+        given achado is void:
+            respond 404 html Paginas.envolver(loja, "Não achei", "<h1>404</h1><p>Esse pedido não existe.</p>", quem_e(req))
+        respond html tela_do_pedido(loja, req, achado)
+
+    // O aviso de quem recebe o Pix. A assinatura é conferida antes de ler o corpo.
+    route POST "/pix/aviso":
+        given segredo_do_aviso() is "":
+            respond 503 json {"erro": "aviso desligado: falta PIX_SEGREDO"}
+        recusa := Kiln.webhook(segredo_do_aviso())(req)
+        given recusa isnt void:
+            respond recusa
+        dados := body ?? {}
+        fim := Pedidos.confirmar(conexao, req["state"]["webhook"]["id"], dados["codigo"] ?? "", dados["centavos"] ?? 0)
+        // 200 também no repetido: qualquer outra resposta faria o aviso voltar para sempre.
+        given fim in ["pago", "repetido", "vencido"]:
+            respond json {"resultado": fim}
+        respond 422 json {"resultado": fim}
+
+    route GET "/relatorio":
+        respond html Paginas.relatorio(loja, conexao, quem_e(req))
+
+    // A planilha do mesmo relatório: os números que estão na tela,
+    // num arquivo que abre no Excel.
+    route GET "/relatorio.xlsx":
+        produtos := Banco.listar(conexao, void)
+        livro := Xls.new()
+        aba := Xls.sheet(livro, "Estoque", produtos)
+
+        Xls.set(aba, "F1", "valor")
+        cycle i from 2 to len(produtos) + 1:
+            Xls.formula(aba, $"F{i}", $"D{i}*E{i}")
+        Xls.set(aba, "A" + str(len(produtos) + 2), "TOTAL")
+        Xls.formula(aba, "F" + str(len(produtos) + 2),
+            $"SUM(F2:F{len(produtos) + 1})")
+        Xls.bold_row(aba, len(produtos) + 1)
+
+        Xls.sheet(livro, "Categorias", Banco.categorias(conexao))
+        Xls.save(livro, IO.join(OS.temp_dir(), "relatorio-loja.xlsx"))
+
+        respond file IO.join(OS.temp_dir(), "relatorio-loja.xlsx")
+
+    // ── sessão ──
+
+    route GET "/entrar":
+        given quem_e(req) isnt void:
+            redirect "/"
+        respond html Paginas.entrar(loja, void)
+
+    route POST "/entrar":
+        usuario := body["usuario"] ?? ""
+        senha := body["senha"] ?? ""
+        given CONTAS[usuario] isnt senha:
+            respond 401 html Paginas.entrar(loja, "Usuário ou senha não conferem.")
+        pronto := Kiln.redirect("/admin")
+        respond Kiln.session_start(loja, req, pronto, {"usuario": usuario})
+
+    route GET "/sair":
+        respond Kiln.session_end(loja, req, Kiln.redirect("/"))
+
+    route GET "/admin":
+        fora := so_logado(req)
+        given fora isnt void:
+            respond fora
+        given (req["session"]["ficha"] ?? "") is "":
+            req["session"]["ficha"] := Crypto.random_hex(16)
+        respond html Paginas.admin(loja, Pedidos.listar(conexao), req["session"]["ficha"], quem_e(req))
+
+    // Para quem recebe na conta comum, que não avisa: a pessoa vê o Pix no
+    // aplicativo do banco e confirma aqui.
+    route POST "/admin/pago/:codigo":
+        fora := so_logado(req)
+        given fora isnt void:
+            respond fora
+        given not ficha_certa(req):
+            respond 403 html Paginas.envolver(loja, "Recusado", "<h1>403</h1><p>Abra o painel de novo e repita.</p>", quem_e(req))
+        achado := Pedidos.achar(conexao, params["codigo"])
+        given achado isnt void:
+            Pedidos.confirmar(conexao, "painel-" + achado["codigo"], achado["codigo"], achado["total"])
+        redirect "/admin"
+
+// ── a API, montada sob /api ─────────────────────────────────
+
+server api on 0:
+    middleware Kiln.cors()
+
+    route GET "/produtos":
+        itens := Banco.listar(conexao, query["categoria"] ?? void)
+        respond json {"itens": itens, "total": len(itens)}
+
+    route GET "/produtos/:id":
+        p := Banco.achar(conexao, params["id"])
+        given p is void:
+            respond 404 json {"erro": "produto não encontrado"}
+        respond json p
+
+    route POST "/produtos":
+        // O corpo vem de fora: pode não ter a chave, e indexar um
+        // vault sem a chave é erro. '??' é o que separa 400 de 500.
+        given body is void or (body["nome"] ?? void) is void:
+            respond 400 json {"erro": "informe ao menos 'nome' e 'preco'"}
+        respond 201 json Banco.criar(conexao, body)
+
+    route PUT "/produtos/:id":
+        trocado := Banco.atualizar(conexao, params["id"], body ?? {})
+        given trocado is void:
+            respond 404 json {"erro": "produto não encontrado"}
+        respond json trocado
+
+    route DELETE "/produtos/:id":
+        given not Banco.apagar(conexao, params["id"]):
+            respond 404 json {"erro": "produto não encontrado"}
+        respond 204
+
+    route GET "/categorias":
+        respond json Banco.categorias(conexao)
+
+Kiln.mount(loja, "/api", api)
+
+Kiln.on_error(loja, 404, lambda req => Kiln.html(
+        '<h1>404</h1><p>Não achei essa página. <a href="/">Voltar</a></p>', 404))
+
+relay loja, api, conexao

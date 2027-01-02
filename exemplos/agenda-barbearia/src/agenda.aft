@@ -1,0 +1,124 @@
+// agenda.aft: as regras da agenda. Nenhuma tela aqui.
+//
+// A hora é guardada em minutos desde a meia-noite (9h30 é 570), e o dia como
+// "2027-01-15". Somar e comparar fica simples, e nada depende de fuso.
+
+adopt Arcane.Database as DB
+adopt Arcane.Crypto as Crypto
+adopt Arcane.Time as Time
+
+steady SERVICOS := {
+    "corte": {"nome": "Corte", "minutos": 30, "centavos": 4500},
+    "barba": {"nome": "Barba", "minutos": 30, "centavos": 3500},
+    "completo": {"nome": "Corte e barba", "minutos": 60, "centavos": 7000}
+}
+steady BARBEIROS := ["Rafael", "Bruno"]
+
+// De que hora a que hora, com o almoço no meio. Domingo (6) e segunda (0) fecha.
+steady TURNOS := [[9 * 60, 12 * 60], [13 * 60, 19 * 60]]
+steady FECHADO := [0, 6]
+steady PASSO := 30
+steady DIAS_A_FRENTE := 30
+
+steady TABELA := """
+CREATE TABLE IF NOT EXISTS horarios (
+    codigo TEXT PRIMARY KEY, dia TEXT NOT NULL, barbeiro TEXT NOT NULL,
+    comeca INTEGER NOT NULL, termina INTEGER NOT NULL, servico TEXT NOT NULL,
+    nome TEXT NOT NULL, telefone TEXT NOT NULL, situacao TEXT NOT NULL DEFAULT 'marcado');
+CREATE INDEX IF NOT EXISTS do_dia ON horarios (dia, barbeiro);
+"""
+
+action abrir(caminho):
+    conexao := DB.connect(caminho)
+    DB.execute_script(conexao, TABELA)
+    yield conexao
+
+action hora(minutos):
+    yield pad_start(str(minutos ~/ 60), 2, "0") + ":" + pad_start(str(minutos % 60), 2, "0")
+
+// O relógio entra por aqui, e o teste põe a hora que quiser.
+action relogio():
+    agora := Time.now()
+    yield {"dia": Time.format(agora, "%Y-%m-%d"), "minuto": Time.hour(agora) * 60 + Time.minute(agora)}
+
+action conferir_dia(dia, agora):
+    texto := str(dia ?? "")
+    data := void
+    monitor:
+        data := Time.parse(texto, "%Y-%m-%d")
+    handle Error as e:
+        trigger "Escolha um dia válido."
+    // "2027-1-5" também é aceito pela leitura, e não casaria com o guardado.
+    certo := Time.format(data, "%Y-%m-%d")
+    given certo smaller agora["dia"]:
+        trigger "Esse dia já passou."
+    given certo bigger Time.format(Time.add_days(Time.parse(agora["dia"], "%Y-%m-%d"), DIAS_A_FRENTE), "%Y-%m-%d"):
+        trigger $"Dá para marcar com até {DIAS_A_FRENTE} dias de antecedência."
+    yield certo
+
+action abre(dia):
+    yield Time.weekday(Time.parse(dia, "%Y-%m-%d")) not in FECHADO
+
+action ocupados(conexao, dia, barbeiro):
+    yield DB.query(conexao, "SELECT comeca, termina FROM horarios WHERE dia = ? AND barbeiro = ? AND situacao = 'marcado'", [dia, barbeiro])
+
+// Dois horários se chocam quando cada um começa antes de o outro terminar.
+action livres(conexao, dia, barbeiro, servico, agora):
+    given not abre(dia):
+        yield []
+    dura := SERVICOS[servico]["minutos"]
+    tomados := ocupados(conexao, dia, barbeiro)
+    vagas := []
+    cycle turno in TURNOS:
+        comeca := turno[0]
+        persist comeca + dura smaller_eq turno[1]:
+            choca := len([t cycle t in tomados given comeca smaller t["termina"] and t["comeca"] smaller comeca + dura]) bigger 0
+            passou := dia is agora["dia"] and comeca smaller_eq agora["minuto"]
+            given not choca and not passou:
+                vagas.append(comeca)
+            comeca := comeca + PASSO
+    yield vagas
+
+action marcar(conexao, pedido, agora):
+    servico := str(pedido["servico"] ?? "")
+    barbeiro := str(pedido["barbeiro"] ?? "")
+    nome := str(pedido["nome"] ?? "").strip()
+    telefone := "".join([c cycle c in str(pedido["telefone"] ?? "") given c in "0123456789"])
+    given servico not in SERVICOS or barbeiro not in BARBEIROS:
+        trigger "Escolha o serviço e o barbeiro."
+    given nome is "" or len(nome) bigger 80:
+        trigger "Escreva seu nome, com até 80 letras."
+    given len(telefone) not in [10, 11]:
+        trigger "O telefone precisa do DDD e do número."
+    dia := conferir_dia(pedido["dia"], agora)
+    comeca := str(pedido["comeca"] ?? "")
+    given not comeca.isdigit() or len(comeca) bigger 4:
+        trigger "Escolha um horário."
+
+    // Ver se está livre e gravar acontecem na mesma transação: duas pessoas no
+    // mesmo segundo entram uma de cada vez, e a segunda já encontra ocupado.
+    action corpo():
+        given int(comeca) not in livres(conexao, dia, barbeiro, servico, agora):
+            trigger "Esse horário acabou de ser ocupado. Escolha outro."
+        codigo := Crypto.random_hex(8)
+        DB.insert(conexao, "horarios", {"codigo": codigo, "dia": dia, "barbeiro": barbeiro, "comeca": int(comeca),
+                "termina": int(comeca) + SERVICOS[servico]["minutos"], "servico": servico, "nome": nome, "telefone": telefone})
+        yield codigo
+    yield DB.transacao(conexao, corpo)
+
+action achar(conexao, codigo):
+    yield DB.query_one(conexao, "SELECT * FROM horarios WHERE codigo = ?", [str(codigo)])
+
+// O cliente cancela até a hora do corte. O horário volta a ficar livre.
+action cancelar(conexao, codigo, agora):
+    h := achar(conexao, codigo)
+    given h is void or h["situacao"] isnt "marcado":
+        trigger "Esse horário não está marcado."
+    given h["dia"] smaller agora["dia"] or (h["dia"] is agora["dia"] and h["comeca"] smaller_eq agora["minuto"]):
+        trigger "Esse horário já passou."
+    DB.execute(conexao, "UPDATE horarios SET situacao = 'cancelado' WHERE codigo = ? AND situacao = 'marcado'", [h["codigo"]])
+
+action do_dia(conexao, dia):
+    yield DB.query(conexao, "SELECT * FROM horarios WHERE dia = ? AND situacao = 'marcado' ORDER BY comeca, barbeiro", [dia])
+
+relay SERVICOS, BARBEIROS, abrir, hora, relogio, conferir_dia, abre, livres, marcar, achar, cancelar, do_dia

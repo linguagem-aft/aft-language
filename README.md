@@ -7,7 +7,7 @@
 <p align="center">Suporte completo à linguagem Aft (<code>.aft</code>): realce, servidor de linguagem, custo de cada ação e depuração.</p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=EstevamSouza.aft-language"><img alt="Visual Studio Marketplace" src="https://img.shields.io/badge/Marketplace-2.7.0-0078D4"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=EstevamSouza.aft-language"><img alt="Visual Studio Marketplace" src="https://img.shields.io/badge/Marketplace-2.8.0-0078D4"></a>
   <a href="https://github.com/estevam5s/aft-language/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/estevam5s/aft-language/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="VS Code" src="https://img.shields.io/badge/VS%20Code-1.75.0%2B-2C2C32">
   <img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-2C2C32">
@@ -189,7 +189,7 @@ lado do código e a [IDE no navegador](https://aft-lang.com.br/ide).
 | **Praticar na IDE do navegador** | o mesmo editor, sem instalar nada |
 | **Ensinar a Aft ao agente de IA deste projeto** | grava a skill e o `AGENTS.md` |
 
-**Mais ferramentas** · abra **Aft: Novidades da 2.7.0** para ver tudo num menu.
+**Mais ferramentas** · abra **Aft: Novidades da 2.8.0** para ver tudo num menu.
 
 | Comando | Para quê |
 |---|---|

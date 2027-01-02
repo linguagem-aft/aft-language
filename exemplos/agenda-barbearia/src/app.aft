@@ -1,0 +1,113 @@
+// app.aft: as rotas. Monta e não sobe nada; quem sobe é o main.
+
+adopt Kiln
+adopt Arcane.OS as OS
+adopt Arcane.IO as IO
+adopt Arcane.Crypto as Crypto
+adopt Arcane.Time as Time
+adopt agenda as Agenda
+
+steady RAIZ := OS.beside("..")
+conexao := Agenda.abrir(OS.get_env("AGENDA_BANCO", IO.join(OS.temp_dir(), "agenda-barbearia.db")))
+
+action dinheiro(centavos):
+    yield $"R$ {centavos ~/ 100},{pad_start(str(centavos % 100), 2, "0")}"
+
+action bonito(dia):
+    yield Time.format(Time.parse(dia, "%Y-%m-%d"), "%d/%m/%Y")
+
+action tela(app, titulo, arquivo, dados, status := 200):
+    corpo := Kiln.render(app, arquivo, dados)["body"]
+    yield Kiln.render(app, "base.html", {"titulo": titulo, "conteudo": corpo}, status)
+
+action inicio(app, q, erro := void, status := 200):
+    agora := Agenda.relogio()
+    servico := q["servico"] ?? "corte"
+    barbeiro := q["barbeiro"] ?? Agenda.BARBEIROS[0]
+    given servico not in Agenda.SERVICOS:
+        servico := "corte"
+    given barbeiro not in Agenda.BARBEIROS:
+        barbeiro := Agenda.BARBEIROS[0]
+    dia := agora["dia"]
+    aviso := erro
+    monitor:
+        dia := Agenda.conferir_dia(q["dia"] ?? dia, agora)
+    handle Error as e:
+        aviso := aviso ?? e.message
+    vagas := Agenda.livres(conexao, dia, barbeiro, servico, agora)
+    yield tela(app, "Marcar horário", "inicio.html", {
+            "erro": aviso, "dia": dia, "hoje": agora["dia"], "dia_bonito": bonito(dia), "servico": servico, "barbeiro": barbeiro,
+            "servicos": [{"id": k, "nome": s["nome"], "preco": dinheiro(s["centavos"]), "minutos": s["minutos"], "marcado": "selected" given k is servico otherwise ""} cycle k, s in Agenda.SERVICOS],
+            "barbeiros": [{"nome": b, "marcado": "selected" given b is barbeiro otherwise ""} cycle b in Agenda.BARBEIROS],
+            "vagas": [{"comeca": v, "hora": Agenda.hora(v)} cycle v in vagas], "tem": len(vagas) bigger 0,
+            "motivo": "Nenhum horário livre nesse dia." given Agenda.abre(dia) otherwise "Domingo e segunda a barbearia não abre."
+        }, status)
+
+action mostrar(app, h, erro := void):
+    yield tela(app, "Seu horário", "horario.html", {
+            "erro": erro, "codigo": h["codigo"], "nome": h["nome"], "barbeiro": h["barbeiro"], "dia": bonito(h["dia"]), "hora": Agenda.hora(h["comeca"]),
+            "servico": Agenda.SERVICOS[h["servico"]]["nome"], "preco": dinheiro(Agenda.SERVICOS[h["servico"]]["centavos"]),
+            "marcado": h["situacao"] is "marcado"
+        })
+
+// O painel pede a senha do navegador. Sem PAINEL_SENHA ele fica fechado: uma
+// senha de fábrica é uma porta aberta.
+action pode(cartao):
+    certa := OS.get_env("PAINEL_SENHA", "")
+    given certa is "":
+        yield no
+    monitor:
+        yield Crypto.constant_time_equals(base64_decode(cartao), "barbearia:" + certa)
+    handle Error as e:
+        yield no
+
+server agenda on 8080:
+    middleware Kiln.logger()
+    views RAIZ + "/views"
+    assets "/static" from RAIZ + "/www"
+
+    route GET "/":
+        respond inicio(agenda, query)
+
+    route POST "/marcar":
+        monitor:
+            codigo := Agenda.marcar(conexao, body ?? {}, Agenda.relogio())
+            redirect "/horario/" + codigo
+        handle Error as e:
+            respond inicio(agenda, body ?? {}, e.message, 422)
+
+    route GET "/horario/:codigo":
+        h := Agenda.achar(conexao, params["codigo"])
+        given h is void:
+            respond 404 html "<h1>Horário não encontrado</h1>"
+        respond mostrar(agenda, h)
+
+    route POST "/horario/:codigo/cancelar":
+        h := Agenda.achar(conexao, params["codigo"])
+        given h is void:
+            respond 404 html "<h1>Horário não encontrado</h1>"
+        monitor:
+            Agenda.cancelar(conexao, h["codigo"], Agenda.relogio())
+        handle Error as e:
+            respond mostrar(agenda, h, e.message)
+        redirect "/horario/" + h["codigo"]
+
+    route GET "/painel":
+        fora := Kiln.auth(pode, "Basic")(req)
+        given fora isnt void:
+            respond fora
+        agora := Agenda.relogio()
+        dia := agora["dia"]
+        monitor:
+            dia := Agenda.conferir_dia(query["dia"] ?? dia, agora)
+        handle Error as e:
+            dia := agora["dia"]
+        lista := Agenda.do_dia(conexao, dia)
+        respond tela(agenda, "Painel", "painel.html", {
+                "dia": dia, "dia_bonito": bonito(dia), "quantos": len(lista), "vazio": len(lista) is 0,
+                "previsto": dinheiro(sum([Agenda.SERVICOS[h["servico"]]["centavos"] cycle h in lista])),
+                "lista": [{"hora": Agenda.hora(h["comeca"]), "fim": Agenda.hora(h["termina"]), "nome": h["nome"], "telefone": h["telefone"],
+                        "barbeiro": h["barbeiro"], "servico": Agenda.SERVICOS[h["servico"]]["nome"]} cycle h in lista]
+            })
+
+relay agenda, conexao

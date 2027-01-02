@@ -1,0 +1,12 @@
+<h1>{{#marcado}}Está marcado, {{nome}}{{/marcado}}{{^marcado}}Horário cancelado{{/marcado}}</h1>
+{{#erro}}<p class="erro">{{erro}}</p>{{/erro}}
+<dl>
+  <dt>Quando<dd>{{dia}}, {{hora}}
+  <dt>Com<dd>{{barbeiro}}
+  <dt>Serviço<dd>{{servico}}, {{preco}}
+</dl>
+{{#marcado}}
+<p>Guarde este endereço: é por ele que você cancela.</p>
+<form method="post" action="/horario/{{codigo}}/cancelar"><button class="leve">Cancelar horário</button></form>
+{{/marcado}}
+{{^marcado}}<p><a href="/">Marcar outro</a></p>{{/marcado}}
