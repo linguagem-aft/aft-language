@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.8.1 (02/01/2027)
+
+- Acompanha a Aft 2.8.1, que fecha falhas de segurança do Kiln e do `Arcane.Web.serve`. Quem publica arquivos com eles deve atualizar.
+
 ## 2.8.0 (01/01/2027)
 
 - Acompanha a Aft 2.8: o motor em Rust trabalha também dentro do servidor, do painel e do bot, e a transação de banco com várias threads foi corrigida.
